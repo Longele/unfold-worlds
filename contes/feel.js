@@ -100,17 +100,46 @@ setInterval(() => { // stuck for a while: the spots still to touch pulse
 // a story left in the middle opens where the child stopped: the cover says so, with a way to start again
 let restart = false;
 const saved = () => { const p = read()[ID]; return p && p.at > 0 && p.of > 1 && p.at < p.of ? p : null; };
-const RT = { fr: { at: (a, n) => `On reprend à la page ${a} sur ${n}`, again: 'Recommencer au début', fresh: 'On recommence au début' }, en: { at: (a, n) => `We'll pick up at page ${a} of ${n}`, again: 'Start from the beginning', fresh: 'Starting from the beginning' } };
+const RT = { fr: { kick: 'Reprendre', at: (a, n) => `Page ${a}/${n}`, again: 'Recommencer', fresh: 'Au début', go: 'C’est parti', back: (a) => `Page ${a}` },
+  en: { kick: 'Continue', at: (a, n) => `Page ${a}/${n}`, again: 'Start over', fresh: 'From page 1', go: 'Here we go', back: (a) => `Page ${a}` } };
+const ICO = {
+  again: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M3.5 3.5v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>',
+  check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+};
 { const banner = () => {
     const p = saved(), me = document.getElementById('readMe'); if (!p || !me || document.querySelector('.feelresume')) return;
     const box = document.createElement('div'); box.className = 'feelresume';
-    const draw = () => { const L = RT[H.lang === 'en' ? 'en' : 'fr']; box.innerHTML = restart ? `<b>↺ ${L.fresh}</b>` : `<b>📖 ${L.at(p.at + 1, p.of)}</b><button type="button">↺ ${L.again}</button>`; const b = box.querySelector('button'); if (b) b.onclick = (e) => { e.stopPropagation(); restart = true; buzz(30); draw(); }; };
+    const draw = () => {
+      const L = RT[H.lang === 'en' ? 'en' : 'fr'], k = restart ? 0 : (p.at + 1) / p.of, C = 2 * Math.PI * 21;
+      box.classList.toggle('fresh', restart);
+      box.innerHTML = `<div class="fr-ring"><svg viewBox="0 0 52 52"><circle class="tr" cx="26" cy="26" r="21"/><circle class="pr" cx="26" cy="26" r="21" stroke-dasharray="${(C * k).toFixed(1)} ${C.toFixed(1)}"/></svg><span>${restart ? ICO.check : p.at + 1}</span></div>`
+        + `<div class="fr-tx"><small>${restart ? L.go : L.kick}</small><b>${restart ? L.fresh : L.at(p.at + 1, p.of)}</b></div>`
+        + `<button type="button" class="fr-btn">${restart ? ICO.back + L.back(p.at + 1) : ICO.again + L.again}</button>`;
+      box.querySelector('button').onclick = (e) => { e.stopPropagation(); restart = !restart; buzz(30); draw(); };
+    };
     draw(); me.before(box); new MutationObserver(draw).observe(H, { attributes: true, attributeFilter: ['lang'] });
   };
   document.readyState === 'loading' ? addEventListener('DOMContentLoaded', banner) : banner(); }
 css.textContent += `
-.feelresume { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 2px auto 10px; padding: 10px 16px; max-width: 340px; border-radius: 18px; background: rgba(255, 255, 255, .92); color: #2d2150; font: 700 16px 'Fredoka', 'Comic Neue', system-ui, sans-serif; box-shadow: 0 6px 18px rgba(0, 0, 0, .25); text-align: center; }
-.feelresume button { border: 0; background: none; color: #c4502f; font: 700 15px 'Nunito', 'Comic Neue', system-ui, sans-serif; text-decoration: underline; cursor: pointer; padding: 4px 8px; }
+.feelresume { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; padding: 11px 11px 11px 11px; border-radius: 22px; color: #fff; font-family: 'Fredoka', 'Comic Neue', system-ui, sans-serif;
+  background: linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,.04)), rgba(14,18,40,.38); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgba(255,255,255,.3); box-shadow: 0 14px 34px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.25); animation: frin .5s cubic-bezier(.34,1.56,.64,1) both; }
+@keyframes frin { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+.fr-ring { position: relative; flex: none; width: 48px; height: 48px; }
+.fr-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.fr-ring .tr { fill: rgba(0,0,0,.25); stroke: rgba(255,255,255,.22); stroke-width: 5; }
+.fr-ring .pr { fill: none; stroke: #ffd166; stroke-width: 5; stroke-linecap: round; transition: stroke-dasharray .6s cubic-bezier(.34,1.56,.64,1); filter: drop-shadow(0 0 6px rgba(255,209,102,.6)); }
+.fr-ring span { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; font-size: 19px; color: #fff; }
+.fr-ring span svg { width: 22px; height: 22px; transform: none; color: #ffd166; }
+.fr-tx { flex: 1; min-width: 0; text-align: left; line-height: 1.15; }
+.fr-tx small { display: block; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #ffd166; }
+.fr-tx b { display: block; font-size: 19px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fr-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 13px 0 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.38); background: rgba(255,255,255,.12); color: #fff; font: 600 14px 'Fredoka', 'Comic Neue', system-ui, sans-serif; cursor: pointer; transition: background .2s, transform .15s; }
+.fr-btn svg { width: 17px; height: 17px; }
+.fr-btn:active { transform: scale(.95); background: rgba(255,255,255,.22); }
+.feelresume.fresh .fr-btn { background: #ffd166; border-color: #ffd166; color: #2a1a05; }
+@media (max-width: 360px) { .fr-tx b { font-size: 17px; } .fr-btn { padding: 0 11px 0 9px; font-size: 14px; } }
 `;
 
 export const feel = {
