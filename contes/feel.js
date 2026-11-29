@@ -54,7 +54,7 @@ html.inapp[data-tone=day] body { background: radial-gradient(rgba(45, 33, 80, .0
 html.inapp body::before { display: none; }
 html.inapp .page { padding: calc(env(safe-area-inset-top) + 66px) 8px calc(env(safe-area-inset-bottom) + 150px) !important; gap: 10px; }
 html.inapp .panel { border: 3px solid #fff !important; border-radius: 22px !important; box-shadow: 0 18px 44px rgba(0, 0, 0, .3) !important; }
-html.inapp .foot { position: absolute; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 12px); z-index: 20; height: 78px; max-width: 560px; margin: 0 auto; padding: 10px 12px; gap: 10px; border-radius: 28px; background: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 16px 36px rgba(0, 0, 0, .28); border: 1px solid var(--gdim); }
+html.inapp .foot { position: absolute; left: 12px; right: 12px; width: auto !important; box-sizing: border-box; bottom: calc(env(safe-area-inset-bottom) + 12px); z-index: 20; height: 78px; max-width: 560px; margin: 0 auto; padding: 10px 12px; gap: 10px; border-radius: 28px; background: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 16px 36px rgba(0, 0, 0, .28); border: 1px solid var(--gdim); }
 .feeltop { position: fixed; top: calc(env(safe-area-inset-top) + 10px); left: 12px; right: 12px; z-index: 21; display: flex; align-items: center; gap: 12px; }
 html.inapp .feeltop .home, html.inapp .feeltop #replay { flex: none; width: 46px; height: 46px; margin: 0; border: 0 !important; border-radius: 16px; background: var(--glass) !important; color: var(--gink); box-shadow: 0 6px 18px rgba(0, 0, 0, .2) !important; display: grid; place-items: center; }
 html.inapp .feeltop #replay svg { fill: var(--gink); stroke: var(--gink); width: 24px; height: 24px; }
@@ -75,11 +75,19 @@ html.inapp .hint { position: absolute; left: 50%; bottom: calc(env(safe-area-ins
 html.inapp .hint:not(.on) { visibility: hidden; }
 html.inapp .hint.on { animation: feelhint 2s ease-in-out infinite !important; }
 @keyframes feelhint { 0%, 100% { transform: translateX(-50%); } 50% { transform: translate(-50%, -3px); } }
-html.inapp .endcard::before { background: color-mix(in srgb, var(--rbg) 88%, transparent) !important; }
-html.inapp .endcard { color: var(--gink); }
-html.inapp .endcard .btn { border-radius: 20px !important; border: 0 !important; box-shadow: 0 5px 0 rgba(0,0,0,.18) !important; font-family: 'Fredoka', 'Comic Neue', system-ui, sans-serif; }
-html.inapp .endcard .btn.main { background: var(--feel) !important; color: var(--feelink) !important; }
-html.inapp .endcard .btn:not(.main) { background: var(--glass) !important; color: var(--gink) !important; }
+/* the story's cover and last card inside the app: the app's own font, soft buttons, no comic outlines */
+html.inapp .cover .parents { display: none; }
+html.inapp .ctx h1 { font-family: 'Fredoka', 'Comic Neue', system-ui, sans-serif; font-weight: 700; letter-spacing: 0; line-height: 1; text-shadow: 0 4px 22px rgba(0,0,0,.55); text-wrap: balance; }
+html.inapp .ctx .kick { color: #ffc85a; }
+html.inapp .cover .btn, html.inapp .endcard .btn { font-family: 'Fredoka', 'Comic Neue', system-ui, sans-serif; font-weight: 600; font-size: 20px; border: 0 !important; border-radius: 20px !important; padding: 17px 20px; }
+html.inapp .cover .btn:active, html.inapp .endcard .btn:active { transform: scale(.97); }
+html.inapp .cover .btn.main, html.inapp .endcard .btn.main, html.inapp #endcard .feelnext { background: linear-gradient(180deg, color-mix(in srgb, var(--feel) 82%, #fff), var(--feel)) !important; color: var(--feelink) !important; box-shadow: 0 12px 28px color-mix(in srgb, var(--feel) 45%, transparent) !important; }
+html.inapp .cover .btn:not(.main), html.inapp .endcard .btn:not(.main):not(.feelnext) { background: rgba(255,255,255,.14) !important; color: #fff !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.32) !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+html.inapp .cover .langs button { font-family: 'Fredoka', 'Comic Neue', system-ui, sans-serif; font-weight: 500; }
+html.inapp .endcard::before { background: rgba(28, 22, 34, .74) !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+html.inapp .endcard { color: #fff; }
+html.inapp .fin { font-family: 'Fredoka', 'Comic Neue', system-ui, sans-serif !important; font-weight: 700; font-size: 52px !important; line-height: 1.05; color: #fff !important; -webkit-text-stroke: 0 !important; text-shadow: 0 6px 26px rgba(0,0,0,.35) !important; letter-spacing: 0; text-wrap: balance; }
+html.inapp .fin::before { content: '★'; display: block; font-size: 44px; color: #ffc85a; margin-bottom: 6px; }
 `;
 document.head.append(css);
 
