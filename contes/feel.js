@@ -7,10 +7,15 @@
 //   either side, a floating dock at the bottom with a big "Next" in the app's colours (day or night);
 // - for the app's library: where the child is in this story, the stories finished, and the next episode at the end.
 // Everything stays on the device (localStorage); nothing is sent.
+import { LEARN } from './learn.js?v=202611291800';
 const ID = location.pathname.split('/').filter(Boolean).pop();
-const KEY = 'contes-prog';
+// each child has their own progress (the app's Parents space); the first child keeps the original key
+const KID = (() => { try { return localStorage.getItem('contes-kid-on'); } catch { return null; } })();
+const KEY = !KID || KID === 'k1' ? 'contes-prog' : 'contes-prog-' + KID;
+const dodoGet = () => { try { return JSON.parse(localStorage.getItem('contes-dodo') || 'null'); } catch { return null; } };
+const dodoSet = (d) => { try { localStorage.setItem('contes-dodo', JSON.stringify(d)); } catch {} };
 const NEXT = { lina: 'lina2', nala: 'nala2', noel: 'noel2' };
-const T = { fr: { next: 'Épisode suivant', sticker: 'Nouvel autocollant !', go: 'Suivant' }, en: { next: 'Next episode', sticker: 'New sticker!', go: 'Next' } };
+const T = { fr: { next: 'Épisode suivant', sticker: 'Nouvel autocollant !', go: 'Suivant', talk: 'Pour en parler ensemble', talkS: 'Quelques questions à poser à votre enfant :', gn: 'Bonne nuit' }, en: { next: 'Next episode', sticker: 'New sticker!', go: 'Next', talk: 'To talk about together', talkS: 'A few questions to ask your child:', gn: 'Good night' } };
 
 const buzz = (p) => { try { navigator.vibrate?.(p); } catch {} };
 const QUIET = /^(page|theme|amb|flutter|whoosh|wind|rain|sea|night)/;
@@ -23,7 +28,7 @@ let inApp = false;
 try { inApp = sessionStorage.getItem('contes-inapp') === '1' || new URLSearchParams(location.search).has('app'); } catch {}
 inApp = inApp || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
 let th = 'auto'; try { th = localStorage.getItem('contes-theme') || 'auto'; } catch {}
-const hr = new Date().getHours(), night = th === 'night' || (th === 'auto' && (hr >= 19 || hr < 7));
+const hr = new Date().getHours(), night = th === 'night' || (th === 'auto' && (hr >= 19 || hr < 7)) || !!dodoGet();
 const H = document.documentElement;
 H.style.setProperty('--feel', night ? '#ffd166' : '#ed6d4a'); H.style.setProperty('--feelink', night ? '#1a1d52' : '#fff');
 if (inApp) { H.classList.add('inapp'); H.dataset.tone = night ? 'night' : 'day'; }
@@ -162,11 +167,29 @@ css.textContent += `
 @media (max-width: 360px) { .fr-tx b { font-size: 17px; } .fr-btn { padding: 0 11px 0 9px; font-size: 14px; } }
 `;
 
+const sounds = new Set(); const play0 = HTMLMediaElement.prototype.play;
+HTMLMediaElement.prototype.play = function () { sounds.add(this); return play0.apply(this, arguments); };
+let sleepy = 0;
+function sleep() {
+  if (sleep.done) return; sleep.done = 1; for (const a of sounds) try { a.pause(); } catch {}
+  const lang = document.documentElement.lang === 'en' ? 'en' : 'fr', o = document.createElement('div'); o.className = 'feeldodo'; o.innerHTML = `<span></span><b>${T[lang].gn}</b>`;
+  document.body.append(o); requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add('on')));
+  setTimeout(() => location.replace('../app.html?app=1&nointro'), 2200);
+}
+if (inApp) setInterval(() => { const d = dodoGet(); if (!d || !d.until || Date.now() < d.until) return; if (d.mode === 'one') return sleep(); if (!sleepy) { sleepy = Date.now(); setTimeout(sleep, 60000); } }, 3000);
+css.textContent += `
+.feeldodo { position: fixed; inset: 0; z-index: 99; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; background: radial-gradient(120% 80% at 50% 0%, #2c3277, #0b0e2c); color: #fff; opacity: 0; transition: opacity 1.2s; font: 700 34px 'Fredoka', 'Comic Neue', system-ui, sans-serif; }
+.feeldodo.on { opacity: 1; } .feeldodo span { width: 90px; height: 90px; border-radius: 50%; box-shadow: -20px 10px 0 0 #ffd166; transform: rotate(-20deg) translateX(14px); }
+.feeltalk { margin-top: 16px; max-width: 420px; width: 100%; text-align: left; color: #fff; font: 500 16px/1.4 'Fredoka', 'Comic Neue', system-ui, sans-serif; }
+.feeltalk summary { list-style: none; cursor: pointer; text-align: center; padding: 10px 14px; border-radius: 999px; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); font-weight: 600; }
+.feeltalk summary::-webkit-details-marker { display: none; }
+.feeltalk[open] { padding: 0 0 4px; } .feeltalk p { margin: 12px 4px 4px; opacity: .8; font-size: 15px; } .feeltalk ol { margin: 0; padding-left: 26px; } .feeltalk li { margin: 6px 0; }
+`;
 export const feel = {
   // the page to open on: where the child stopped, unless they asked to start again
   resume(panels) { const p = saved(); return !restart && p && p.at < panels.length ? p.at : 0; },
   sfx(n) { if (!QUIET.test(n)) buzz(HAPPY.test(n) ? [45, 60, 70] : 30); },
-  page(i, n) { const all = read(), p = all[ID] || {}; p.at = i; p.of = n; p.t = Date.now(); all[ID] = p; write(all); },
+  page(i, n) { const all = read(), p = all[ID] || {}; p.at = i; p.of = n; p.t = Date.now(); all[ID] = p; write(all); if (sleepy) sleep(); },
   end(lang) {
     const all = read(), p = all[ID] || {}, first = !p.done; p.done = (p.done || 0) + 1; p.at = 0; p.t = Date.now(); all[ID] = p; write(all); buzz([60, 80, 60, 80, 120]);
     const L = T[lang] || T.fr, card = document.getElementById('endcard');
@@ -175,7 +198,13 @@ export const feel = {
       const s = document.createElement('div'); s.className = 'feelsticker'; s.innerHTML = `<i style="background-image:url(${img || ''})"></i>${L.sticker}`;
       document.body.append(s); requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add('on'))); setTimeout(() => { s.classList.remove('on'); setTimeout(() => s.remove(), 700); }, 2600);
     }
-    const nx = NEXT[ID];
+    const d = inApp && dodoGet(); if (d && d.mode === 'one' && !d.until) { d.until = Date.now() + 20000; dodoSet(d); }
+    const X = inApp && LEARN[ID]?.[lang];
+    if (X && card && !card.querySelector('.feeltalk')) {
+      const b = document.createElement('details'); b.className = 'feeltalk';
+      b.innerHTML = `<summary>💬 ${L.talk}</summary><p>${L.talkS}</p><ol>${X.talk.map((q) => `<li>${q}</li>`).join('')}</ol>`; card.append(b);
+    }
+    const nx = d ? null : NEXT[ID];
     if (nx && card && !card.querySelector('.feelnext')) {
       const a = document.createElement('a'); a.className = 'btn main feelnext'; a.href = `../${nx}/?lang=${lang}`; a.textContent = `${L.next} →`;
       (card.querySelector('.btn.main') || card.lastElementChild)?.before(a);
