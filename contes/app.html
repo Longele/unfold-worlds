@@ -115,7 +115,7 @@ body.offline .card.net, body.offline .hero.net { filter: grayscale(.85) brightne
 .item .th { width: 58px; height: 74px; border-radius: 12px; background: var(--card) center/cover; flex: none; }
 .item .tx { flex: 1; min-width: 0; }
 .item .tx b { display: block; font-size: 17px; line-height: 1.15; }
-.item .tx small { display: block; margin-top: 3px; font-size: 13px; color: var(--dim); font-weight: 400; }
+.item .tx small { display: block; margin-top: 3px; font-size: 14px; color: var(--dim); font-weight: 400; }
 .item .act { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: rgba(255, 244, 228, .08); flex: none; }
 .item .act.ready { color: var(--mint); }
 .item .act.del { color: #ffb3a1; }
@@ -131,13 +131,13 @@ body.offline .card.net, body.offline .hero.net { filter: grayscale(.85) brightne
 .promise { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
 .promise span { display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 14px; background: rgba(255, 244, 228, .06); font-size: 14px; }
 .promise svg { width: 18px; height: 18px; color: var(--mint); }
-.foot { text-align: center; color: var(--dim); font-weight: 400; font-size: 13px; padding: 10px 18px 0; }
+.foot { text-align: center; color: var(--dim); font-weight: 400; font-size: 14px; padding: 10px 18px 0; }
 .foot a { text-decoration: underline; }
 
 /* ---------------------------------------------------------------- tab bar */
 .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; justify-content: center; padding: 8px 12px calc(8px + var(--sb)); background: rgba(28, 15, 8, .86); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-top: 1px solid var(--line); }
 .tabs .in { display: flex; width: min(100%, 520px); justify-content: space-around; }
-.tabs button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 16px; border-radius: 16px; font-size: 13px; color: var(--dim); min-width: 84px; }
+.tabs button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 16px; border-radius: 16px; font-size: 14px; color: var(--dim); min-width: 84px; }
 .tabs button svg { width: 26px; height: 26px; }
 .tabs button.on { color: var(--sun); background: rgba(255, 196, 77, .12); }
 .tabs .badge { position: absolute; }
@@ -178,7 +178,7 @@ body.offline .card.net, body.offline .hero.net { filter: grayscale(.85) brightne
 .hero .im { background-position: center 30%; }
 .s-lina { --sc: #4fa98a; } .s-nala { --sc: #5b7fd6; } .s-bible { --sc: #d99a2b; } .s-noel { --sc: #d9573f; }
 
-:root[data-theme=paper] { --bg: #fff8ef; --bg2: #ffffff; --card: #f4e9da; --line: rgba(34, 40, 76, .09); --ink: #22284c; --dim: #77708c; --sun: #e9694a; --sun2: #f3b33d; --mint: #4fa98a; --sky: #5b7fd6; --title: 'Fredoka', 'Nunito', system-ui, sans-serif; --ui: 'Nunito', system-ui, sans-serif; }
+:root[data-theme=paper] { --bg: #fff8ef; --bg2: #ffffff; --card: #f4e9da; --line: rgba(34, 40, 76, .09); --ink: #22284c; --dim: #625c78; --sun: #e9694a; --sun2: #f3b33d; --mint: #4fa98a; --sky: #5b7fd6; --title: 'Fredoka', 'Nunito', system-ui, sans-serif; --ui: 'Nunito', system-ui, sans-serif; }
 [data-theme=paper] body { font-weight: 800; background: radial-gradient(60% 28% at 0% 0%, #ffe2cc 0, rgba(255, 226, 204, 0) 70%), radial-gradient(55% 25% at 100% 22%, #fcefd0 0, rgba(252, 239, 208, 0) 70%), var(--bg); background-attachment: fixed; }
 [data-theme=paper] .top { background: rgba(255, 248, 239, .86); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); box-shadow: 0 1px 0 rgba(34, 40, 76, .06); }
 [data-theme=paper] .top .hi b, [data-theme=paper] .rail-h h3, [data-theme=paper] .ttl, [data-theme=paper] .album h3 { letter-spacing: 0; font-weight: 700; }
@@ -207,6 +207,29 @@ body.offline .card.net, body.offline .hero.net { filter: grayscale(.85) brightne
 [data-theme=paper] #intro .slide::after { background: linear-gradient(180deg, rgba(0, 0, 0, .1) 0%, rgba(255, 245, 230, 0) 32%, rgba(255, 245, 230, .9) 60%, var(--bg) 78%); }
 [data-theme=paper] #intro h2 { text-shadow: none; letter-spacing: 0; font-weight: 700; } [data-theme=paper] #intro p { color: var(--dim); } [data-theme=paper] #intro .dots i { background: rgba(45, 33, 80, .2); }
 [data-theme=paper] #intro .seg { background: #fff; }
+/* lot 1: album tab, parental gate, readable sizes */
+.card .meta { font-size: 14px; } .chip { padding: 5px 10px; } .hero .kick { font-size: 14px; }
+.tabs button.locked svg { opacity: .9; }
+.backpar { display: inline-flex; align-items: center; gap: 4px; margin: 4px 12px 0; padding: 8px 10px; border-radius: 12px; font-size: 16px; color: var(--dim); }
+.abar { display: flex; align-items: center; gap: 12px; margin: 0 18px 18px; } .abar b { font-family: var(--title); font-size: 26px; color: var(--sun); white-space: nowrap; }
+.abar .bar { flex: 1; height: 12px; border-radius: 99px; background: rgba(34, 40, 76, .08); overflow: hidden; } .abar .bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #f3b33d, var(--sun)); }
+.agrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 12px; margin: 0 18px; }
+.stk { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; }
+.stk i { width: 100%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-family: var(--title); font-size: 34px; color: color-mix(in srgb, var(--sc) 55%, transparent); background: color-mix(in srgb, var(--sc) 10%, #fff) center/cover; border: 3px dashed color-mix(in srgb, var(--sc) 40%, transparent); margin-bottom: 6px; }
+.stk.got i { border: 5px solid #fff; box-shadow: 0 10px 22px rgba(34, 40, 76, .2), 0 0 0 3px color-mix(in srgb, var(--sc) 60%, transparent); transform: rotate(-4deg); }
+.stk.got:nth-child(even) i { transform: rotate(4deg); }
+.stk b { font-family: var(--title); font-size: 16px; line-height: 1.1; } .stk small { font-size: 14px; color: var(--dim); font-weight: 700; line-height: 1.15; }
+[data-theme=night] .stk i { background-color: color-mix(in srgb, var(--sc) 14%, #1a1d52); } [data-theme=night] .abar .bar { background: rgba(255, 255, 255, .1); }
+.gate { text-align: center; } .gate h3 { margin: 6px 0 4px; font-family: var(--title); font-size: 26px; } .gate p { margin: 0 0 8px; color: var(--dim); font-weight: 600; }
+.gate-ic { display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 18px; background: color-mix(in srgb, var(--sun) 14%, transparent); color: var(--sun); } .gate-ic svg { width: 28px; height: 28px; }
+.gate .gq { font-family: var(--title); font-size: 30px; color: var(--ink); margin: 10px 0 12px; }
+.gans { display: grid; place-items: center; margin: 0 auto 14px; width: 120px; height: 58px; border-radius: 16px; background: rgba(34, 40, 76, .06); font-family: var(--title); font-size: 32px; }
+.gate .gmsg { min-height: 20px; margin: -6px 0 8px; color: var(--sun); font-weight: 700; }
+.gans.no { animation: gno .4s; } @keyframes gno { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+.keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 300px; margin: 0 auto 14px; }
+.keys button { height: 58px; border-radius: 16px; background: rgba(34, 40, 76, .06); font-family: var(--title); font-size: 26px; color: var(--ink); }
+.keys button:active { background: color-mix(in srgb, var(--sun) 25%, transparent); }
+[data-theme=night] .gans, [data-theme=night] .keys button { background: rgba(255, 255, 255, .08); }
 [data-theme=paper] #intro .skip { background: rgba(255, 255, 255, .9); color: var(--ink); box-shadow: 0 6px 16px rgba(34, 40, 76, .12); }
 #intro h2, .hero h2, .card h4, .ttl, .rail-h h3 { text-wrap: balance; }
 [data-theme=night] .top { -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
@@ -277,7 +300,6 @@ body.offline .card.net, body.offline .hero.net { filter: grayscale(.85) brightne
   <header class="top">
     <i class="logo"></i>
     <div class="hi"><small id="greet"></small><b data-t="app"></b></div>
-    <div class="seg" id="langtop"><button data-lang="fr">FR</button><button data-lang="en">EN</button></div>
   </header>
   <div class="offline-note"><svg class="i" viewBox="0 0 24 24"><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0M12 19h.01M3 3l18 18"/></svg><span data-t="offnote"></span></div>
 
@@ -286,7 +308,14 @@ body.offline .card.net, body.offline .hero.net { filter: grayscale(.85) brightne
     <div id="rails"></div>
   </section>
 
+  <section class="view" id="v-album">
+    <h2 class="ttl" data-t="albumT"></h2>
+    <p class="sub" data-t="albumS"></p>
+    <div id="albumbox"></div>
+  </section>
+
   <section class="view" id="v-off">
+    <button class="backpar press" id="backpar"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span data-t="tPar"></span></button>
     <h2 class="ttl" data-t="offT"></h2>
     <p class="sub" data-t="offS"></p>
     <div class="meter"><div class="line"><span id="m-n"></span><span id="m-mb"></span></div><div class="bar"><i id="m-bar"></i></div><button class="btn full press" id="dlall"></button></div>
@@ -297,6 +326,7 @@ body.offline .card.net, body.offline .hero.net { filter: grayscale(.85) brightne
     <h2 class="ttl" data-t="parT"></h2>
     <p class="sub" data-t="parS"></p>
     <div class="box"><h4 data-t="nameT"></h4><p data-t="nameS"></p><input class="namein" id="kid" maxlength="16" autocomplete="off" enterkeyhint="done"></div>
+    <div class="box"><h4 data-t="offT"></h4><p data-t="offS"></p><button class="btn press" id="gooff"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-t="offB"></span></button></div>
     <div class="box"><h4 data-t="themeT"></h4><p data-t="themeS"></p><div class="seg" id="themes"><button data-th="auto" data-t="thAuto"></button><button data-th="paper" data-t="thDay"></button><button data-th="night" data-t="thNight"></button></div></div>
     <div class="box"><h4 data-t="langT"></h4><p data-t="langS"></p><div class="seg" id="langpar"><button data-lang="fr">Français</button><button data-lang="en">English</button></div></div>
     <div class="box" id="b-android"><h4><svg class="i" viewBox="0 0 24 24"><path d="M7.5 9.5h9v7.5a1.5 1.5 0 0 1-1.5 1.5h-6A1.5 1.5 0 0 1 7.5 17zM7.5 8.5a4.5 4.5 0 0 1 9 0zM9.5 5L8.5 3.5M14.5 5l1-1.5M5.5 10v5M18.5 10v5M10 18.5V21M14 18.5V21"/></svg><span data-t="apk"></span></h4><p data-t="apkS"></p><a class="btn press" id="apk" href="android/Contes.apk" download="Contes.apk"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-t="apkB"></span></a></div>
@@ -311,9 +341,21 @@ body.offline .card.net, body.offline .hero.net { filter: grayscale(.85) brightne
 
 <nav class="tabs"><div class="in">
   <button class="on" data-v="home"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 5.5A1.5 1.5 0 0 0 18.5 4H14a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/></svg><span data-t="tHome"></span></button>
-  <button data-v="off"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-t="tOff"></span></button>
-  <button data-v="par"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span data-t="tPar"></span></button>
+  <button data-v="album"><svg class="i" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg><span data-t="tAlbum"></span></button>
+  <button data-v="par" class="locked"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><span data-t="tPar"></span></button>
 </div></nav>
+
+<div id="gate" class="sheet" role="dialog" aria-modal="true" aria-labelledby="gq">
+  <div class="in gate">
+    <span class="gate-ic"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></span>
+    <h3 data-t="gateT"></h3><p data-t="gateS"></p>
+    <p class="gq" id="gq"></p>
+    <div class="gans" id="gans"></div>
+    <p class="gmsg" id="gmsg" aria-live="polite"></p>
+    <div class="keys" id="gkeys"></div>
+    <button class="btn ghost full press" id="gclose" data-t="cancel"></button>
+  </div>
+</div>
 
 <div id="intro" role="dialog" aria-modal="true">
   <div class="logo"><i></i><span data-t="app"></span></div>
@@ -328,7 +370,8 @@ const VERSION = '1.2';
 const T = {
   fr: { app: 'Contes', morning: 'Bonjour !', after: 'Bon après-midi !', evening: 'Bonsoir !', night: 'Une histoire avant de dormir ?',
     offnote: 'Pas de réseau : les histoires téléchargées s’ouvrent quand même.', cont: 'Continuer', feat: 'À découvrir', listen: 'Écouter', min: 'min', ep: 'Épisode', stories: 'histoires', story: 'histoire',
-    tHome: 'Histoires', tOff: 'Hors ligne', tPar: 'Parents',
+    tHome: 'Histoires', tOff: 'Hors ligne', tPar: 'Parents', tAlbum: 'Autocollants', offB: 'Gérer les téléchargements', toWin: 'À gagner',
+    gateT: 'Espace parents', gateS: 'Pour entrer, répondez à cette question :', gq: (a, b) => `Combien font ${a} × ${b} ?`, cancel: 'Annuler', wrong: 'Ce n’est pas ça, essayez encore.',
     offT: 'Hors ligne', offS: 'Téléchargez les histoires pour la voiture, l’avion ou le lit : elles s’ouvrent ensuite sans internet.', of: 'sur', onphone: 'sur le téléphone', all: 'Tout télécharger', allok: 'Tout est sur le téléphone', mb: 'Mo', ready: 'Sur le téléphone', dl: 'Télécharger', del: 'Supprimer', delq: 'Supprimer cette histoire du téléphone ? Elle restera disponible avec internet.', need: 'Réseau requis',
     parT: 'Espace parents', parS: 'Réglages, installation, et ce que fait l’application.', langT: 'Langue des histoires', langS: 'Les voix, les textes et l’appli changent de langue ensemble.',
     apk: 'Application Android', apkS: 'Installez l’appli sur un téléphone Android : une icône, le plein écran, les histoires hors ligne.', apkB: 'Télécharger (5 Mo)',
@@ -341,7 +384,8 @@ const T = {
     s3t: 'Partout, <em>même sans internet</em>', s3p: 'Téléchargez les histoires une fois, et lisez-les en voiture, en avion ou au lit.' },
   en: { app: 'Contes', morning: 'Good morning!', after: 'Good afternoon!', evening: 'Good evening!', night: 'A story before bed?',
     offnote: 'No network: downloaded stories still open.', cont: 'Continue', feat: 'Discover', listen: 'Listen', min: 'min', ep: 'Episode', stories: 'stories', story: 'story',
-    tHome: 'Stories', tOff: 'Offline', tPar: 'Parents',
+    tHome: 'Stories', tOff: 'Offline', tPar: 'Parents', tAlbum: 'Stickers', offB: 'Manage downloads', toWin: 'To win',
+    gateT: 'For parents', gateS: 'To come in, answer this question:', gq: (a, b) => `What is ${a} × ${b}?`, cancel: 'Cancel', wrong: 'Not quite, try again.',
     offT: 'Offline', offS: 'Download the stories for the car, the plane or bedtime: they then open with no internet.', of: 'of', onphone: 'on this phone', all: 'Download all', allok: 'Everything is on this phone', mb: 'MB', ready: 'On this phone', dl: 'Download', del: 'Remove', delq: 'Remove this story from the phone? It stays available online.', need: 'Needs a network',
     parT: 'For parents', parS: 'Settings, installing, and what the app does.', langT: 'Story language', langS: 'Voices, texts and the app switch language together.',
     apk: 'Android app', apkS: 'Install the app on an Android phone: an icon, full screen, stories offline.', apkB: 'Download (5 MB)',
@@ -415,8 +459,15 @@ function home() {
       ${t.ep ? `<span class="chip ep">${L.ep} ${t.ep}</span>` : ''}${stIcon(t.id)}
       <div class="tx"><h4>${t[lang].t}<em>${t[lang].s}</em></h4><div class="meta">${P[t.id]?.at > 0 ? `<span class="chip pg">${P[t.id].at + 1}/${P[t.id].of}</span>` : P[t.id]?.done ? `<span class="chip done">✓ ${L.readb}</span>` : P[t.id] ? '' : `<span class="chip new">${L.newb}</span>`}</div></div>
       ${P[t.id]?.at > 0 ? `<span class="prog"><i style="width:${Math.round(((P[t.id].at + 1) / P[t.id].of) * 100)}%"></i></span>` : ''}</a>`).join('')}</div></section>`).join('')
-    + `<section class="album"><div class="h"><h3>${L.albumT}</h3><span>${ALL.filter((t) => P[t.id]?.done).length} / ${ALL.length}</span></div><p>${L.albumS}</p>
-      <div class="stickers">${ALL.map((t) => P[t.id]?.done ? `<i class="got" style="background-image:url(${t.img})" title="${t[lang].t} ${t[lang].s}"></i>` : '<i>?</i>').join('')}</div></section>`;
+    ;
+  album();
+}
+// the sticker album: one big sticker per story finished, the others wait as a question mark
+function album() {
+  const P = prog(), L = T[lang], n = ALL.filter((t) => P[t.id]?.done).length;
+  $('#albumbox').innerHTML = `<div class="abar"><b>${n} / ${ALL.length}</b><span class="bar"><i style="width:${(n / ALL.length) * 100}%"></i></span></div>
+    <div class="agrid">${ALL.map((t) => P[t.id]?.done ? `<a class="stk got s-${t.series.id} press" data-id="${t.id}" href="${t.id}/?lang=${lang}"><i style="background-image:url(${t.img})"></i><b>${t[lang].t}</b><small>${t[lang].s}</small></a>`
+      : `<a class="stk s-${t.series.id} press" data-id="${t.id}" href="${t.id}/?lang=${lang}"><i>?</i><b>${t[lang].t}</b><small>${L.toWin}</small></a>`).join('')}</div>`;
 }
 function offline() {
   const L = T[lang], ts = F?.tales || [], ready = ts.filter((t) => state[t.id] === 'ready'), left = ts.filter((t) => state[t.id] !== 'ready');
@@ -441,14 +492,17 @@ function setLang(l) { lang = l; store.set('contes-lang', l); buzz(); render(); }
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-lang]'); if (b) setLang(b.dataset.lang); });
 
 // ------------------------------------------------------------------ tabs
+let gateOK = 0; try { gateOK = +sessionStorage.getItem('contes-gate') || 0; } catch {}
+const open = () => Date.now() - gateOK < 10 * 60 * 1000; // ten minutes once answered
 function tab(v) {
-  for (const b of document.querySelectorAll('.tabs button')) b.classList.toggle('on', b.dataset.v === v);
+  if ((v === 'par' || v === 'off') && !open()) { gate.ask(v); return; }
+  const tv = v === 'off' ? 'par' : v;
+  for (const b of document.querySelectorAll('.tabs button')) b.classList.toggle('on', b.dataset.v === tv);
   for (const s of document.querySelectorAll('.view')) s.classList.toggle('on', s.id === 'v-' + v);
   scrollTo({ top: 0 }); history.replaceState(null, '', v === 'home' ? location.pathname + location.search : '#' + v);
 }
 for (const b of document.querySelectorAll('.tabs button')) b.onclick = () => { buzz(); tab(b.dataset.v); };
-const fromHash = () => tab(['off', 'par'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home');
-if (location.hash) fromHash();
+const fromHash = () => tab(['off', 'par', 'album'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home');
 addEventListener('hashchange', fromHash);
 
 // ------------------------------------------------------------------ opening a story: remember it, and grow its picture to the screen
@@ -486,6 +540,27 @@ const intro = (() => {
   return { draw, open: () => { i = 0; draw(); el.classList.add('on'); } };
 })();
 $('#replayintro').onclick = () => intro.open();
+$('#gooff').onclick = () => { buzz(); tab('off'); }; $('#backpar').onclick = () => { buzz(); tab('par'); };
+// the parental gate: a multiplication a young child cannot answer; a keypad, wrong answers get a new question
+const gate = (() => {
+  const el = $('#gate'); let want = 0, typed = '', then = 'par';
+  const ask = (v) => { then = v; $('#gmsg').textContent = ''; newQ(); el.classList.add('on'); };
+  const newQ = () => { const a = 3 + Math.floor(Math.random() * 7), b = 3 + Math.floor(Math.random() * 7); want = a * b; typed = ''; $('#gq').textContent = T[lang].gq(a, b); draw(); };
+  const draw = () => { $('#gans').innerHTML = `<span>${typed || '&nbsp;'}</span>`; };
+  const key = (k) => {
+    buzz(); if (k === '⌫') typed = typed.slice(0, -1); else if (typed.length < 2) typed += k; draw();
+    if (typed.length === String(want).length) {
+      if (+typed === want) { gateOK = Date.now(); try { sessionStorage.setItem('contes-gate', String(gateOK)); } catch {} el.classList.remove('on'); tab(then); }
+      else { const g = $('#gans'); g.classList.remove('no'); void g.offsetWidth; g.classList.add('no'); $('#gmsg').textContent = T[lang].wrong; setTimeout(newQ, 450); }
+    }
+  };
+  $('#gkeys').innerHTML = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].map((k) => k ? `<button class="press">${k}</button>` : '<i></i>').join('');
+  $('#gkeys').onclick = (e) => { const b = e.target.closest('button'); if (b) key(b.textContent); };
+  $('#gclose').onclick = () => { el.classList.remove('on'); tab('home'); };
+  addEventListener('keydown', (e) => { if (!el.classList.contains('on')) return; if (/^[0-9]$/.test(e.key)) key(e.key); if (e.key === 'Backspace') key('⌫'); if (e.key === 'Escape') $('#gclose').click(); });
+  return { ask };
+})();
+if (location.hash) fromHash();
 const themeBtns = () => { let t = 'paper'; try { t = localStorage.getItem('contes-theme') || 'paper'; } catch {} for (const b of document.querySelectorAll('[data-th]')) b.classList.toggle('on', b.dataset.th === t); };
 for (const b of document.querySelectorAll('[data-th]')) b.onclick = () => { try { localStorage.setItem('contes-theme', b.dataset.th); } catch {} buzz(); theme(); themeBtns(); };
 themeBtns();

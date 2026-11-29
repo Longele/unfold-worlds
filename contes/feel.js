@@ -28,6 +28,11 @@ const H = document.documentElement;
 H.style.setProperty('--feel', night ? '#ffd166' : '#ed6d4a'); H.style.setProperty('--feelink', night ? '#1a1d52' : '#fff');
 if (inApp) { H.classList.add('inapp'); H.dataset.tone = night ? 'night' : 'day'; }
 
+// line icons drawn as CSS masks, so a button's text can change language without losing its picture
+const MASK = (d) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='${d}'/></svg>`)}")`;
+const SPEAK = MASK('M4 9.5h3.5L12 6v12l-4.5-3.5H4zM15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10');
+const BOOK = MASK('M12 6.5C10 5 7 4.6 4 5v13c3-.4 6 0 8 1.5 2-1.5 5-1.9 8-1.5V5c-3-.4-6 0-8 1.5zM12 6.5v13');
+const HAND = MASK('M10 13V5.5a1.5 1.5 0 0 1 3 0V12M13 10.5a1.5 1.5 0 0 1 3 0V12M16 11a1.5 1.5 0 0 1 3 0v3a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.8-2.4l-2.4-3.2a1.5 1.5 0 0 1 2.3-1.9L10 15');
 const css = document.createElement('style');
 css.textContent = `
 @font-face { font-family: 'Fredoka'; font-weight: 500 700; src: url(../fonts/fredoka.woff2) format('woff2'); font-display: swap; }
@@ -83,6 +88,13 @@ html.inapp .cover .btn, html.inapp .endcard .btn { font-family: 'Fredoka', 'Comi
 html.inapp .cover .btn:active, html.inapp .endcard .btn:active { transform: scale(.97); }
 html.inapp .cover .btn.main, html.inapp .endcard .btn.main, html.inapp #endcard .feelnext { background: linear-gradient(180deg, color-mix(in srgb, var(--feel) 82%, #fff), var(--feel)) !important; color: var(--feelink) !important; box-shadow: 0 12px 28px color-mix(in srgb, var(--feel) 45%, transparent) !important; }
 html.inapp .cover .btn:not(.main), html.inapp .endcard .btn:not(.main):not(.feelnext) { background: rgba(255,255,255,.14) !important; color: #fff !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.32) !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+html.inapp .cover .langs { display: none !important; }
+html.inapp #readMe, html.inapp #readSelf { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+html.inapp #readMe::before, html.inapp #readSelf::before { content: ''; flex: none; width: 26px; height: 26px; background: currentColor; -webkit-mask: ${SPEAK} center/contain no-repeat; mask: ${SPEAK} center/contain no-repeat; }
+html.inapp #readSelf::before { -webkit-mask-image: ${BOOK}; mask-image: ${BOOK}; }
+html.inapp .hint.tap { display: inline-flex; align-items: center; gap: 8px; }
+html.inapp .hint.tap::before { content: ''; flex: none; width: 24px; height: 24px; background: currentColor; -webkit-mask: ${HAND} center/contain no-repeat; mask: ${HAND} center/contain no-repeat; animation: feeltap 1.4s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes feeltap { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(3px) scale(.86); } }
 html.inapp .cover .langs button { font-family: 'Fredoka', 'Comic Neue', system-ui, sans-serif; font-weight: 500; }
 html.inapp .endcard::before { background: rgba(28, 22, 34, .74) !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 html.inapp .endcard { color: #fff; }
