@@ -185,6 +185,29 @@ css.textContent += `
 .feeltalk summary::-webkit-details-marker { display: none; }
 .feeltalk[open] { padding: 0 0 4px; } .feeltalk p { margin: 12px 4px 4px; opacity: .8; font-size: 15px; } .feeltalk ol { margin: 0; padding-left: 26px; } .feeltalk li { margin: 6px 0; }
 `;
+// the end of a story is a small party: confetti and a fanfare (the first time), a softer one when read again,
+// and only slow golden stars, without sound, at bedtime
+function party(first) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const bed = !!dodoGet(); let quiet = bed; try { quiet = quiet || localStorage.getItem('contes-sound') === '0'; } catch {}
+  if (!quiet) try { const ac = new (window.AudioContext || window.webkitAudioContext)(); const notes = first ? [523, 659, 784, 1047, 784, 1047] : [659, 784, 1047];
+    notes.forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + .05 + i * (first ? .11 : .1) + (first && i > 3 ? .08 : 0); o.type = 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + (i === notes.length - 1 ? .9 : .25)); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 1); });
+    setTimeout(() => ac.close(), 2500); } catch {}
+  const c = document.createElement('canvas'), x = c.getContext('2d'), W = c.width = innerWidth * devicePixelRatio, Hh = c.height = innerHeight * devicePixelRatio, k = devicePixelRatio;
+  c.className = 'feelparty'; document.body.append(c);
+  const COL = bed ? ['#ffd166', '#ffe9a8', '#fff'] : ['#e9694a', '#f3b33d', '#4fa98a', '#5b7fd6', '#ff9ec4', '#ffd166'];
+  const n = bed ? 36 : first ? 150 : 60, P = Array.from({ length: n }, (_, i) => bed
+    ? { x: Math.random() * W, y: -Math.random() * Hh * .6, vx: (Math.random() - .5) * .4 * k, vy: (.6 + Math.random() * .8) * k, r: (3 + Math.random() * 4) * k, a: 0, va: .02, c: COL[i % 3], star: 1 }
+    : { x: W / 2 + (Math.random() - .5) * W * .3, y: Hh * .62, vx: (Math.random() - .5) * 16 * k, vy: -(10 + Math.random() * 14) * k, r: (4 + Math.random() * 5) * k, a: Math.random() * 6, va: (Math.random() - .5) * .3, c: COL[i % COL.length] });
+  const t0 = performance.now(), dur = bed ? 5000 : 3400;
+  const star = (r) => { x.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? r * .45 : r; x.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } x.closePath(); x.fill(); };
+  (function f(now) { const e = now - t0; x.clearRect(0, 0, W, Hh); x.globalAlpha = Math.min(1, Math.max(0, (dur - e) / 700));
+    for (const p of P) { if (!p.star) { p.vy += .45 * k; p.vx *= .985; p.vy *= .985; } p.x += p.vx; p.y += p.vy; p.a += p.va; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c;
+      if (p.star) star(p.r); else x.fillRect(-p.r, -p.r * .45, p.r * 2, p.r * .9); x.restore(); }
+    if (e < dur) requestAnimationFrame(f); else c.remove(); })(t0);
+}
+css.textContent += `.feelparty { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 98; pointer-events: none; }`;
 export const feel = {
   // the page to open on: where the child stopped, unless they asked to start again
   resume(panels) { const p = saved(); return !restart && p && p.at < panels.length ? p.at : 0; },
@@ -192,7 +215,7 @@ export const feel = {
   page(i, n) { const all = read(), p = all[ID] || {}; p.at = i; p.of = n; p.t = Date.now(); all[ID] = p; write(all); if (sleepy) sleep(); },
   end(lang) {
     const all = read(), p = all[ID] || {}, first = !p.done; p.done = (p.done || 0) + 1; p.at = 0; p.t = Date.now(); all[ID] = p; write(all); buzz([60, 80, 60, 80, 120]);
-    const L = T[lang] || T.fr, card = document.getElementById('endcard');
+    const L = T[lang] || T.fr, card = document.getElementById('endcard'); if (inApp) party(first);
     if (first) { // the first time: a sticker for the album (the story's own picture)
       const img = document.querySelector('#panel img.art, .cover img, img')?.getAttribute('src');
       const s = document.createElement('div'); s.className = 'feelsticker'; s.innerHTML = `<i style="background-image:url(${img || ''})"></i>${L.sticker}`;

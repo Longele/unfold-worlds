@@ -7,7 +7,7 @@
 import { PANELS, TITLE, WHO, AFTER_BRANCH, STAMPS } from './story.js?v=202611281900';
 
 import { goFull, keepFull, iosTip } from '../fs.js?v=202611250700';
-import { feel, picked } from '../feel.js?v=202611291800';
+import { feel, picked } from '../feel.js?v=202611291900';
 const $ = (id) => document.getElementById(id);
 // the language: from the stories page (?lang=), else the last one chosen, else the phone's
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
