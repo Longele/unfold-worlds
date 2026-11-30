@@ -4,8 +4,8 @@
 // frightened hedgehog, or says hello to the little ones.
 import { PANELS, TITLE, WHO, AFTER_BRANCH } from './story.js?v=202610270300';
 
-import { goFull, keepFull, iosTip } from '../fs.js?v=202611301200';
-import { feel, picked } from '../feel.js?v=202611301200';
+import { goFull, keepFull, iosTip } from '../fs.js?v=202611301600';
+import { feel, picked } from '../feel.js?v=202611301600';
 const $ = (id) => document.getElementById(id);
 // the language: from the stories page (?lang=), else the last one chosen, else the phone's
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };

@@ -33,7 +33,7 @@ inApp = inApp || classe || matchMedia('(display-mode: standalone), (display-mode
 let th = 'auto'; try { th = localStorage.getItem('contes-theme') || 'auto'; } catch {}
 const hr = new Date().getHours(), night = th === 'night' || (th === 'auto' && (hr >= 19 || hr < 7)) || !!dodoGet();
 const H = document.documentElement;
-H.style.setProperty('--feel', night ? '#ffd166' : '#ed6d4a'); H.style.setProperty('--feelink', night ? '#1a1d52' : '#fff');
+H.style.setProperty('--feel', night ? '#ffd166' : '#c4462b'); H.style.setProperty('--feelink', night ? '#1a1d52' : '#fff8ec');
 if (inApp) { H.classList.add('inapp'); H.dataset.tone = night ? 'night' : 'day'; }
 if (classe) {
   H.classList.add('classe');
@@ -377,6 +377,59 @@ css.textContent += `
   .fin { font-size: clamp(48px, 16vh, 96px) !important; margin-bottom: 0 !important; }
 }
 @keyframes feelhintL { 0%, 100% { translate: 0 0; } 50% { translate: 0 -3px; } }
+`;
+/* ---------------- Gouache, the app's look since 1.8 (chosen 2026-11-30, over a coral gradient and comic outlines
+   that every generated app has): the buttons, captions and bubbles are painted in the same medium as the pictures.
+   The swatches in ../ui/ are SVG images drawn once at the element's real size; app only, the website stays as it was. */
+css.textContent += `
+@font-face { font-family: 'Andika'; font-weight: 400; src: url(../fonts/andika-400.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Andika'; font-weight: 700; src: url(../fonts/andika-700.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Fraunces'; font-weight: 600 800; src: url(../fonts/fraunces.woff2) format('woff2'); font-display: swap; }
+html.inapp { --gt: 'Fraunces', Georgia, serif; --gu: 'Andika', system-ui, sans-serif; --comic: var(--gu) !important; --pow: var(--gt) !important; --gink: #22284c; --gsw: url(../ui/sw-paper.svg); --gdimsw: url(../ui/sw-dim.svg); }
+html.inapp[data-tone=night] { --gink: #f5f3ff; --gsw: url(../ui/sw-night.svg); --gdimsw: url(../ui/sw-mist.svg); }
+html.inapp[data-tone=day] body { background: radial-gradient(circle at 10% 0%, #f7d9bd 0, rgba(247, 217, 189, 0) 38%), #f4ecdf !important; }
+html.inapp .panel { border: 0 !important; border-radius: 6px !important; }
+/* the narration: a torn strip of watercolour paper, navy ink, no outline */
+html.inapp .cap, html.inapp .feelside { background: url(../ui/sw-paper.svg) 0 0 / 100% 100% no-repeat !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  filter: drop-shadow(0 6px 9px rgba(40, 25, 10, .3)); color: #22284c !important; font-family: var(--gu) !important; font-weight: 400 !important; }
+html.inapp .cap { padding: 14px 18px !important; font-size: clamp(16px, 4.3vw, 21px) !important; line-height: 1.38 !important; }
+html.inapp .feelside { padding: .7em 1em !important; font-size: clamp(15px, 4.3vh, 42px) !important; line-height: 1.3 !important; }
+html.inapp .bubble { background: url(../ui/sw-bubble.svg) 0 0 / 100% 100% no-repeat !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  filter: drop-shadow(0 5px 8px rgba(40, 25, 10, .28)); color: #22284c !important; padding: 12px 18px !important; font-weight: 700 !important; }
+html.inapp .bubble.angel, html.inapp .bubble.choir { filter: drop-shadow(0 0 12px rgba(255, 214, 110, .95)); }
+html.inapp .tail path { fill: #fbf6ec !important; stroke: none !important; }
+/* the word being read: a stroke of ochre paint under it, not a yellow box */
+html.inapp .cap span.on, html.inapp .bubble span.on, html.inapp .feelside span.on { background: linear-gradient(176deg, rgba(217, 154, 43, 0) 44%, rgba(217, 154, 43, .78) 48%, rgba(217, 154, 43, .62) 92%, rgba(217, 154, 43, 0) 95%) !important;
+  box-shadow: none !important; color: #22284c !important; border-radius: 2px !important; }
+html.inapp .bubble .more, html.inapp .cap .more { color: #c4462b !important; opacity: 1; }
+/* what to touch on the picture: an ochre swatch */
+html.inapp .choice { background: url(../ui/sw-oc.svg) 0 0 / 100% 100% no-repeat !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .35)); color: #22284c !important; font-family: var(--gt) !important; font-weight: 700 !important; padding: 14px 20px !important; }
+/* the dock: no glass bar, painted buttons; "next" turns vermilion when it is time */
+html.inapp .foot { background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.inapp .foot #prev, html.inapp .foot #next { background: var(--gsw) 0 0 / 100% 100% no-repeat !important; border-radius: 0 !important; color: var(--gink) !important; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .22)); }
+html.inapp .foot #next:not(.on) { opacity: .62 !important; }
+html.inapp .foot #next.on { background: url(../ui/sw-ve.svg) 0 0 / 100% 100% no-repeat !important; color: #fff8ec !important; box-shadow: none !important; filter: drop-shadow(0 8px 12px rgba(120, 30, 10, .35)); }
+html.inapp .foot #next::after { font-family: var(--gt) !important; font-weight: 700 !important; }
+html.inapp .feeltop .home, html.inapp .feeltop #replay { background: var(--gsw) 0 0 / 100% 100% no-repeat !important; border-radius: 0 !important; box-shadow: none !important; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .25)); }
+html.inapp .feeltop #replay.busy { background: url(../ui/sw-ve.svg) 0 0 / 100% 100% no-repeat !important; } html.inapp .feeltop #replay.busy svg { fill: #fff8ec; stroke: #fff8ec; }
+html.inapp .hint { background: var(--gsw) 0 0 / 100% 100% no-repeat !important; border-radius: 0 !important; box-shadow: none !important; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .25));
+  color: var(--gink) !important; font-family: var(--gt) !important; font-weight: 700 !important; padding: 11px 22px !important; }
+/* sound words and labels drawn on the pictures: the book's title face, no comic stroke */
+html.inapp .pow, html.inapp .fin, html.inapp .phase, html.inapp .heights b { -webkit-text-stroke: 0 !important; font-weight: 800 !important; letter-spacing: 0 !important; }
+html.inapp .pow { color: #f3c25a !important; text-shadow: 0 3px 0 rgba(34, 40, 76, .6), 0 0 22px rgba(0, 0, 0, .4) !important; }
+html.inapp .phase, html.inapp .heights b { text-shadow: 0 2px 0 rgba(34, 40, 76, .6), 0 0 10px rgba(0, 0, 0, .4) !important; }
+html.inapp .maplabel, html.inapp .parch b { font-family: var(--gt) !important; font-weight: 700 !important; letter-spacing: 0 !important; }
+/* cover and last card */
+html.inapp .ctx h1, html.inapp .fin { font-family: var(--gt) !important; font-weight: 800 !important; letter-spacing: -.01em !important; }
+html.inapp .ctx .kick { color: #f0b54a; }
+html.inapp .btn { font-family: var(--gt) !important; font-weight: 700 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.inapp .btn.main, html.inapp #endcard .feelnext { background: url(../ui/sw-ve.svg) 0 0 / 100% 100% no-repeat !important; color: #fff8ec !important; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .35)); }
+html.inapp .btn:not(.main):not(.feelnext) { background: url(../ui/sw-mist.svg) 0 0 / 100% 100% no-repeat !important; color: #fff8ec !important; }
+html.inapp .feelpick { background: url(../ui/sw-ve.svg) 0 0 / 100% 100% no-repeat !important; border-radius: 0 !important; box-shadow: none !important; filter: drop-shadow(0 14px 24px rgba(0, 0, 0, .45)); color: #fff8ec !important; font-family: var(--gt) !important; padding: 18px 30px !important; }
+html.inapp .feelsticker, html.inapp .feeldodo b, html.inapp .feeltalk summary, html.inapp .fr-btn, html.inapp .fr-tx b { font-family: var(--gt) !important; font-weight: 700 !important; }
+html.inapp .feelresume, html.inapp .feeltalk, html.inapp .feelhome { font-family: var(--gu) !important; }
+html.inapp .feelresume.fresh .fr-btn { background: url(../ui/sw-oc.svg) 0 0 / 100% 100% no-repeat !important; border: 0 !important; border-radius: 0 !important; color: #22284c !important; }
 `;
 function tvSide() {
   const page = document.getElementById('page'), layer = document.getElementById('layer'), panel = document.getElementById('panel');

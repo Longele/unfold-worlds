@@ -3,6 +3,7 @@
 // plays from the phone with no network. Sounds and videos ask for byte ranges: those are cut from the stored file.
 // Anything not downloaded comes from the network as usual. Nothing about the family is stored or sent.
 const SHELL = 'contes-shell';
+// shell 2026-11-30: the Gouache look (fonts/andika, fonts/fraunces, ui/*.svg) joins the shell
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
