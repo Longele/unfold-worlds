@@ -41,7 +41,6 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
 /* ---------------------------------------------------------------- app frame */
 #app { max-width: 620px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; padding-bottom: calc(88px + var(--sb)); }
 .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; padding: calc(14px + var(--st)) 18px 12px; background: linear-gradient(180deg, var(--bg) 70%, rgba(28, 15, 8, 0)); }
-.top .logo { width: 42px; height: 42px; border-radius: 13px; background: url(icon-192.png) center/cover; box-shadow: 0 6px 16px rgba(0, 0, 0, .4), 0 0 0 2px rgba(255, 196, 77, .5); }
 .top .hi { flex: 1; min-width: 0; }
 .top .hi small { display: block; font-size: 14px; color: var(--dim); font-weight: 400; }
 .top .hi b { display: block; font-family: var(--title); font-weight: 400; font-size: 27px; letter-spacing: .04em; line-height: 1; }
@@ -160,7 +159,6 @@ body.offline .card.net, body.offline .hero.net { filter: grayscale(.85) brightne
 #intro .dots i.on { width: 28px; background: var(--sun); }
 #intro .skip { position: absolute; top: calc(16px + var(--st)); right: 18px; z-index: 3; padding: 8px 14px; border-radius: 999px; background: rgba(0, 0, 0, .35); font-size: 15px; }
 #intro .logo { position: absolute; top: calc(16px + var(--st)); left: 18px; z-index: 3; display: flex; align-items: center; gap: 10px; font-family: var(--title); font-weight: 400; font-size: 26px; letter-spacing: .05em; text-shadow: 0 2px 8px rgba(0, 0, 0, .5); }
-#intro .logo i { width: 38px; height: 38px; border-radius: 11px; background: url(icon-192.png) center/cover; box-shadow: 0 0 0 2px rgba(255, 196, 77, .6); }
 
 /* ---------------------------------------------------------------- opening a story: the card grows to the full screen */
 .zoom { position: fixed; z-index: 40; background: center/cover; border-radius: 22px; transition: all .45s var(--ease); pointer-events: none; }
@@ -208,9 +206,9 @@ body.offline .card.net, body.offline .hero.net { filter: grayscale(.85) brightne
 [data-theme=paper] #intro h2 { text-shadow: none; letter-spacing: 0; font-weight: 700; } [data-theme=paper] #intro p { color: var(--dim); } [data-theme=paper] #intro .dots i { background: rgba(45, 33, 80, .2); }
 [data-theme=paper] #intro .seg { background: #fff; }
 /* the Boumi wordmark (the o is a fingerprint): navy letters by day, light letters at night and over pictures */
-.top .hi .wm { display: block; width: 118px; height: 42px; margin-top: 1px; background: url(boumi-day.svg) left center/contain no-repeat; }
+.top .hi .wm { display: block; width: 142px; height: 50px; margin-top: 1px; background: url(boumi-day.svg) left center/contain no-repeat; }
 [data-theme=night] .top .hi .wm { background-image: url(boumi-night.svg); }
-#intro .logo .wm { display: block; width: 104px; height: 37px; background: url(boumi-night.svg) left center/contain no-repeat; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .55)); }
+#intro .logo .wm { display: block; width: 128px; height: 46px; background: url(boumi-night.svg) left center/contain no-repeat; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .55)); }
 /* lot 3: story of the day, the path of a series, bedtime message */
 .daily { display: flex; align-items: center; gap: 14px; margin: 10px 18px 22px; padding: 10px; border-radius: 22px; background: var(--bg2); box-shadow: 0 10px 26px rgba(34, 40, 76, .1); color: var(--ink); }
 .daily .im { flex: none; width: 74px; height: 74px; border-radius: 16px; background: center/cover; }
@@ -318,7 +316,6 @@ body.offline .card.net, body.offline .hero.net { filter: grayscale(.85) brightne
 @keyframes twinkle { to { opacity: .35; } }
 [data-theme=night] .top { background: rgba(29, 31, 99, .86); box-shadow: 0 1px 0 rgba(220, 215, 255, .08); }
 [data-theme=night] .top .hi b, [data-theme=night] .rail-h h3, [data-theme=night] .ttl, [data-theme=night] .album h3, [data-theme=night] .card h4, [data-theme=night] .hero h2 { letter-spacing: 0; font-weight: 700; }
-[data-theme=night] .top .logo { box-shadow: 0 0 0 2px var(--sun), 0 0 22px rgba(255, 209, 102, .5); }
 [data-theme=night] .hero { border-radius: 30px; box-shadow: 0 0 0 2px rgba(255, 209, 102, .35), 0 20px 50px rgba(0, 0, 0, .5), 0 0 60px rgba(124, 110, 255, .25); }
 [data-theme=night] .hero::after, [data-theme=night] .card::after { background: linear-gradient(180deg, rgba(15, 18, 56, 0) 40%, rgba(15, 18, 56, .95) 100%); }
 [data-theme=night] .hero .kick { color: #1a1d52; } [data-theme=night] .hero .play { color: #1a1d52; box-shadow: 0 0 30px rgba(255, 209, 102, .6); }
@@ -337,7 +334,6 @@ body.offline .card.net, body.offline .hero.net { filter: grayscale(.85) brightne
 [data-theme=pop] .s-lina { --sc: #20c997; } [data-theme=pop] .s-nala { --sc: #4d8bff; } [data-theme=pop] .s-bible { --sc: #ff9f1c; } [data-theme=pop] .s-noel { --sc: #e63946; }
 [data-theme=pop] body { font-weight: 800; background: radial-gradient(rgba(30, 20, 70, .13) 1.3px, transparent 1.8px) 0 0 / 14px 14px, var(--bg); }
 [data-theme=pop] .top { background: var(--bg); border-bottom: 3px solid var(--ink); padding-bottom: 12px; margin-bottom: 14px; }
-[data-theme=pop] .top .logo { box-shadow: 0 0 0 3px var(--ink), 3px 3px 0 3px var(--ink); }
 [data-theme=pop] .seg { background: #fff; border: 2px solid var(--ink); } [data-theme=pop] .seg button { color: var(--ink); } [data-theme=pop] .seg button.on { background: var(--ink); color: #fff; }
 [data-theme=pop] .hero { border: 3px solid var(--ink); border-radius: 20px; box-shadow: 7px 7px 0 var(--ink); }
 [data-theme=pop] .hero .kick { background: #fff; color: var(--ink); border: 2px solid var(--ink); } [data-theme=pop] .hero .play { background: var(--sun); color: #fff; border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }
@@ -375,7 +371,6 @@ body.offline .card.net, body.offline .hero.net { filter: grayscale(.85) brightne
 <body>
 <div id="app">
   <header class="top">
-    <i class="logo"></i>
     <div class="hi"><small id="greet"></small><b class="wm" role="img" aria-label="Boumi"></b></div>
     <button class="who press" id="who" hidden></button>
   </header>
@@ -459,7 +454,7 @@ body.offline .card.net, body.offline .hero.net { filter: grayscale(.85) brightne
 </div>
 
 <div id="intro" role="dialog" aria-modal="true">
-  <div class="logo"><i></i><span class="wm" role="img" aria-label="Boumi"></span></div>
+  <div class="logo"><span class="wm" role="img" aria-label="Boumi"></span></div>
   <button class="skip" id="skip" data-t="skip"></button>
   <div class="slides" id="slides"></div>
   <div class="ctl"><div class="dots" id="idots"></div><button class="btn full press" id="inext"></button></div>
