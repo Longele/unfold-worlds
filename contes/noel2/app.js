@@ -6,8 +6,8 @@
 // Every phone gesture has a mouse or keyboard twin, and the microphone always has a button to fall back on.
 import { PANELS, TITLE, WHO, AFTER_BRANCH, STAMPS } from './story.js?v=202611281900';
 
-import { goFull, keepFull, iosTip } from '../fs.js?v=202611250700';
-import { feel, picked } from '../feel.js?v=202611292300';
+import { goFull, keepFull, iosTip } from '../fs.js?v=202611301200';
+import { feel, picked } from '../feel.js?v=202611301200';
 const $ = (id) => document.getElementById(id);
 // the language: from the stories page (?lang=), else the last one chosen, else the phone's
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
@@ -380,7 +380,7 @@ const acts = {
     hint(T.steer); const g0 = gen, art = $('art'); art.classList.add('rock'); art.style.transformOrigin = `${a.pivot[0] * 100}% ${a.pivot[1] * 100}%`;
     const vign = document.createElement('div'); vign.className = 'vign'; $('panel').insertBefore(vign, $('fx'));
     let th = 0, om = 0, c = 0, tilt = null, finger = null, ok = 0, last = performance.now(), t0 = last, flashT = 0, nextBolt = 2500, warned = 0, done = false; const drops = [];
-    const onTilt = (e) => { if (e.gamma != null) tilt = Math.max(-1, Math.min(1, e.gamma / 25)); };
+    const onTilt = (e) => { if (e.gamma != null) tilt = Math.max(-1, Math.min(1, feel.tilt(e) / 25)); };
     addEventListener('deviceorientation', onTilt);
     const stop = drag({ hover: false, down: (p) => (finger = (p[0] - 0.5) * 2.4), move: (p, down) => { if (down) finger = (p[0] - 0.5) * 2.4; }, up: () => (finger = null) });
     keyAct = (e) => ['ArrowLeft', 'ArrowRight'].includes(e.key);
@@ -771,7 +771,7 @@ const acts = {
   steer: (a) => new Promise(async (res) => {
     hint(T.steer); const g0 = gen; const car = await img('art/caravan.png');
     let cx = 0.5, tilt = null, finger = null, ok = 0, last = performance.now(), t0 = last, done = false, nights = 0, lastStep = 0, auto = false;
-    const onTilt = (e) => { if (e.gamma != null) tilt = Math.max(-1, Math.min(1, e.gamma / 22)); };
+    const onTilt = (e) => { if (e.gamma != null) tilt = Math.max(-1, Math.min(1, feel.tilt(e) / 22)); };
     addEventListener('deviceorientation', onTilt);
     const stop = drag({ down: (p) => (finger = p[0]), move: (p, down) => { if (down) finger = p[0]; }, up: () => (finger = null) });
     keyAct = (e, down) => { if (e.key === ' ') { if (down) auto = !auto; return true; } return ['ArrowLeft', 'ArrowRight'].includes(e.key); }; // space: the caravan follows the star by itself

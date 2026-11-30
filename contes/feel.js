@@ -331,7 +331,71 @@ html.classe.grouping .hint:not(.tap) { display: none !important; }
 /* on a landscape screen the cue sits beside the picture, never over it (the act's objects are often at the bottom) */
 @media (min-aspect-ratio: 5/4) { .feelgroup { left: auto; right: 3vw; bottom: auto; top: 50%; translate: 0 -50%; width: min(460px, calc(50vw - 24vh - 40px)); padding: 22px 24px 24px; } }
 `;
+
+// ---------------------------------------------------------------- TV layout (a phone turned sideways, cast to a TV)
+// The comics are drawn upright, so on a wide screen the picture takes the whole height in the middle, the narration
+// moves to its left in big type (a live copy of the caption, its words still light up as they are read), and the
+// buttons go to its right. The width of the two side columns follows the real width of the picture.
+const TVQ = matchMedia('(orientation: landscape) and (min-aspect-ratio: 4/3)');
+css.textContent += `
+.feelside { display: none; }
+@media (orientation: landscape) and (min-aspect-ratio: 4/3) {
+  :root { --side: var(--sidew, calc(50vw - 28.2vh - 40px)); }
+  .page, html.inapp .page, html.classe .page { padding: calc(env(safe-area-inset-top) + 10px) 8px calc(env(safe-area-inset-bottom) + 10px) !important; justify-content: center !important; }
+  .layer .cap { display: none !important; }
+  .feelside { display: block; position: absolute; left: max(14px, env(safe-area-inset-left)); top: 50%; z-index: 7; width: var(--side); max-height: 78vh; overflow: hidden; box-sizing: border-box;
+    padding: .5em .75em; border: 3px solid #121212; border-radius: 12px; background: #fff3b8; color: #121212; box-shadow: 4px 5px 0 rgba(0, 0, 0, .35);
+    font: 400 clamp(16px, 5.2vh, 42px)/1.3 'Comic Neue', 'Comic Sans MS', system-ui, sans-serif; text-wrap: pretty;
+    opacity: 0; transform: translateY(-46%); transition: opacity .35s, transform .35s; pointer-events: none; }
+  .feelside.on { opacity: 1; transform: translateY(-50%); }
+  .feelside span { border-radius: 6px; transition: background .08s; } .feelside span.on { background: #ffc94a; box-shadow: 0 0 0 2px #ffc94a; }
+  html.inapp .feelside { border: 0; border-radius: 22px; background: var(--glass); color: var(--gink); box-shadow: 0 16px 36px rgba(0, 0, 0, .28); font-family: 'Fredoka', 'Comic Neue', system-ui, sans-serif; font-weight: 500; }
+  html.inapp .feelside span.on { background: var(--feel); color: var(--feelink); box-shadow: 0 0 0 3px var(--feel); }
+  .bubble { font-size: clamp(12px, 3.5vh, 26px) !important; max-width: 88% !important; padding: .4em .7em !important; border-width: 2px !important; }
+  .choice { font-size: clamp(13px, 3.8vh, 26px) !important; padding: .5em .7em !important; }
+  .pow { font-size: clamp(24px, 8vh, 64px) !important; }
+  .keys { display: none !important; }
+  .hint, html.inapp .hint, html.classe .hint { position: absolute !important; left: max(14px, env(safe-area-inset-left)) !important; right: auto !important; bottom: calc(env(safe-area-inset-bottom) + 12px) !important; top: auto !important;
+    transform: none !important; width: auto !important; max-width: var(--side) !important; text-align: left !important; z-index: 19; }
+  .hint.on, html.inapp .hint.on { animation: feelhintL 2s ease-in-out infinite !important; }
+  /* the website's reader: its buttons to the right of the picture */
+  html:not(.inapp):not(.classe) .foot { position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: calc(env(safe-area-inset-bottom) + 12px); width: var(--side) !important; max-width: 340px; flex-wrap: wrap; justify-content: flex-end; row-gap: 12px; }
+  html:not(.inapp):not(.classe) .foot .dots { flex: 1 0 100%; order: -1; flex-wrap: wrap; }
+  /* the app's reader: the top bar and the dock both in the right column */
+  html.inapp .feeltop { left: auto; right: max(12px, env(safe-area-inset-right)); width: var(--side); max-width: 340px; }
+  html.inapp .foot { left: auto !important; right: max(12px, env(safe-area-inset-right)) !important; width: var(--side) !important; max-width: 340px; height: 68px; padding: 8px 10px; margin: 0 !important; }
+  html.inapp .foot #prev { width: 50px; height: 50px; } html.inapp .foot #next { height: 50px !important; }
+  html.inapp .foot #next::after { font-size: 19px; }
+  .feelgroup { width: min(460px, var(--side)) !important; }
+  /* the cover: the picture on the left, the title and buttons on the right */
+  .cover { justify-content: center !important; }
+  .cimg::after { background: linear-gradient(90deg, rgba(0, 0, 0, 0) 32%, rgba(0, 0, 0, .55) 55%, rgba(0, 0, 0, .78)) !important; }
+  .ctx { margin: 0 0 0 auto !important; width: min(48vw, 460px) !important; max-width: none !important; padding: 12px max(24px, env(safe-area-inset-right)) 12px 12px !important; gap: 8px !important; max-height: 100vh; overflow-y: auto; }
+  .ctx h1 { font-size: clamp(28px, 10vh, 64px) !important; margin-bottom: 4px !important; }
+  .cover .btn { padding: 11px 16px !important; font-size: clamp(16px, 4.4vh, 20px) !important; }
+  .endcard { max-width: min(560px, 92vw) !important; justify-content: flex-start !important; overflow-y: auto; padding-top: 4vh !important; }
+  .fin { font-size: clamp(48px, 16vh, 96px) !important; margin-bottom: 0 !important; }
+}
+@keyframes feelhintL { 0%, 100% { translate: 0 0; } 50% { translate: 0 -3px; } }
+`;
+function tvSide() {
+  const page = document.getElementById('page'), layer = document.getElementById('layer'), panel = document.getElementById('panel');
+  if (!page || !layer || !panel) return;
+  const side = document.createElement('div'); side.className = 'feelside'; side.setAttribute('aria-hidden', 'true'); page.append(side);
+  // the copy follows the caption on the picture: same words, same lit word, gone when it goes
+  const sync = () => { const cap = [...layer.querySelectorAll('.cap')].filter((c) => !c.classList.contains('gone')).pop();
+    if (!cap) { side.classList.remove('on'); return; } if (side.innerHTML !== cap.innerHTML) side.innerHTML = cap.innerHTML; side.classList.add('on'); };
+  new MutationObserver(sync).observe(layer, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  // the side columns are as wide as the space the picture leaves (offsetWidth: the page turn tilts the panel, its drawn box is narrower)
+  const width = () => { const w = (innerWidth - panel.offsetWidth) / 2 - 34; H.style.setProperty('--sidew', Math.max(150, Math.round(w)) + 'px'); };
+  new ResizeObserver(width).observe(panel); addEventListener('resize', width); width();
+}
+document.readyState === 'loading' ? addEventListener('DOMContentLoaded', tvSide) : tvSide();
+
 export const feel = {
+  // the left-right tilt of the phone as the child sees it, upright or turned sideways (the games that tilt use it)
+  tilt(e) { const o = screen.orientation?.angle ?? (typeof orientation === 'number' ? orientation : 0); const a = ((o % 360) + 360) % 360;
+    return a === 90 ? e.beta : a === 270 ? -e.beta : a === 180 ? -e.gamma : e.gamma; },
   // the page to open on: where the child stopped, unless they asked to start again
   // class mode: each story hands its acts over once; every act then shows the group instruction while it runs
   wrapActs(acts) {

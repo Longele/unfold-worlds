@@ -379,6 +379,22 @@ body.offline .card.net, body.offline .hero.net { filter: grayscale(.85) brightne
 #boot.go .bl { animation: bootbl 2.2s ease-in-out .3s 1 both; }
 @keyframes bootbl { 0%, 18%, 34%, 52%, 100% { transform: scaleY(1); } 9%, 43% { transform: scaleY(.08); } }
 @media (prefers-reduced-motion: reduce) { #boot svg, #boot.go .bl { animation: none; } }
+/* a phone turned sideways (for instance to show the app on a TV): wide welcome slides, a lower hero, a slim tab bar */
+@media (orientation: landscape) and (max-height: 560px) {
+  #intro .slide { background-size: 56vw auto !important; background-position: left 28% !important; background-repeat: no-repeat !important; background-color: var(--bg) !important; }
+  #intro .slide::after, [data-theme=paper] #intro .slide::after { background: linear-gradient(90deg, rgba(0, 0, 0, 0) 38%, var(--bg) 57%) !important; }
+  #intro .slide .tx { left: 52%; right: 0; top: 50%; bottom: auto; transform: translateY(-62%); max-width: none; margin: 0; padding: 0 max(28px, var(--sr, 0px)) 0 12px; }
+  #intro h2 { font-size: clamp(30px, 10vh, 50px); }
+  #intro p { font-size: 16px; }
+  #intro .seg { margin-top: 10px; }
+  #intro .ctl { left: 52%; right: 0; max-width: none; margin: 0; padding: 0 28px calc(14px + var(--sb)) 12px; }
+  #intro .dots { margin-bottom: 10px; }
+  #app { padding-bottom: calc(74px + var(--sb)); }
+  .hero { aspect-ratio: 2.3 / 1 !important; }
+  .tabs, [data-theme=paper] .tabs { left: 50% !important; right: auto !important; width: min(470px, 72vw); transform: translateX(-50%); bottom: calc(6px + var(--sb)) !important; padding: 4px !important; }
+  .tabs button { flex-direction: row; gap: 8px; padding: 7px 14px; min-width: 0; }
+  .tabs button svg { width: 22px; height: 22px; }
+}
 </style>
 </head>
 <body>
@@ -497,7 +513,7 @@ body.offline .card.net, body.offline .hero.net { filter: grayscale(.85) brightne
 import { register, files, status, download, remove, standalone, ios, canOffline } from './offline.js';
 import { LEARN } from './learn.js?v=202611291800';
 import { SERIES } from './catalog.js?v=202611292100';
-const VERSION = '1.5';
+const VERSION = '1.6';
 const T = {
   fr: { app: 'Boumi', morning: 'Bonjour !', after: 'Bon après-midi !', evening: 'Bonsoir !', night: 'Une histoire avant de dormir ?',
     offnote: 'Pas de réseau : les histoires téléchargées s’ouvrent quand même.', cont: 'Continuer', feat: 'À découvrir', listen: 'Écouter', min: 'min', ep: 'Épisode', stories: 'histoires', story: 'histoire',

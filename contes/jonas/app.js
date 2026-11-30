@@ -6,8 +6,8 @@
 // Every phone gesture has a mouse or keyboard twin, and the microphone always has a button to fall back on.
 import { PANELS, TITLE, WHO, AFTER_BRANCH } from './story.js?v=202610271800';
 
-import { goFull, keepFull, iosTip } from '../fs.js?v=202611250700';
-import { feel, picked } from '../feel.js?v=202611292300';
+import { goFull, keepFull, iosTip } from '../fs.js?v=202611301200';
+import { feel, picked } from '../feel.js?v=202611301200';
 const $ = (id) => document.getElementById(id);
 // the language: from the stories page (?lang=), else the last one chosen, else the phone's
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
@@ -355,7 +355,7 @@ const acts = {
     hint(T.steer); const g0 = gen, art = $('art'); art.classList.add('rock'); art.style.transformOrigin = `${a.pivot[0] * 100}% ${a.pivot[1] * 100}%`;
     const vign = document.createElement('div'); vign.className = 'vign'; $('panel').insertBefore(vign, $('fx'));
     let th = 0, om = 0, c = 0, tilt = null, finger = null, ok = 0, last = performance.now(), t0 = last, flashT = 0, nextBolt = 2500, warned = 0, done = false; const drops = [];
-    const onTilt = (e) => { if (e.gamma != null) tilt = Math.max(-1, Math.min(1, e.gamma / 25)); };
+    const onTilt = (e) => { if (e.gamma != null) tilt = Math.max(-1, Math.min(1, feel.tilt(e) / 25)); };
     addEventListener('deviceorientation', onTilt);
     const stop = drag({ hover: false, down: (p) => (finger = (p[0] - 0.5) * 2.4), move: (p, down) => { if (down) finger = (p[0] - 0.5) * 2.4; }, up: () => (finger = null) });
     keyAct = (e) => ['ArrowLeft', 'ArrowRight'].includes(e.key);

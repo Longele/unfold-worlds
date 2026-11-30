@@ -12,7 +12,7 @@ export function goFull() {
   if (!touch || standalone || isFull()) return;
   const el = document.documentElement;
   try { (el.requestFullscreen?.({ navigationUI: 'hide' }) || el.webkitRequestFullscreen?.())?.catch?.(() => {}); } catch {}
-  try { screen.orientation?.lock?.('portrait').catch(() => {}); } catch {}
+  // no orientation lock: turned sideways (to cast to a TV) the story switches to its wide layout, see feel.js
 }
 
 // back into full screen if the child left it (a swipe from the edge, the back gesture): the next tap restores it

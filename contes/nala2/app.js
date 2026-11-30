@@ -6,8 +6,8 @@
 // microphone always has a button to fall back on.
 import { PANELS, TITLE, WHO, AFTER_BRANCH } from './story.js?v=202610270300';
 
-import { goFull, keepFull, iosTip } from '../fs.js?v=202611250700';
-import { feel, picked } from '../feel.js?v=202611292300';
+import { goFull, keepFull, iosTip } from '../fs.js?v=202611301200';
+import { feel, picked } from '../feel.js?v=202611301200';
 const $ = (id) => document.getElementById(id);
 // the language: from the stories page (?lang=), else the last one chosen, else the phone's
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
@@ -428,7 +428,7 @@ const acts = {
     let rx = 0, target = 0, tilt = null, t0 = performance.now(), last = t0, done = false, hop = 0, flash = 0, motor = 0; const g0 = gen;
     const HZ = 0.36; // the horizon of the painted plain
     const rocks = [], dots = Array.from({ length: 70 }, () => ({ x: Math.random() * 4 - 2, z: 1 + Math.random() * 7 })), puffs = [];
-    const onTilt = (e) => { if (e.gamma != null) tilt = Math.max(-1, Math.min(1, e.gamma / 22)); };
+    const onTilt = (e) => { if (e.gamma != null) tilt = Math.max(-1, Math.min(1, feel.tilt(e) / 22)); };
     addEventListener('deviceorientation', onTilt);
     const stop = drag({ hover: true, down: (p) => (target = (p[0] - 0.5) * 2.2), move: (p, down) => { if (down || matchMedia('(hover: hover)').matches) target = (p[0] - 0.5) * 2.2; } });
     keyAct = (e) => ['ArrowLeft', 'ArrowRight'].includes(e.key);
