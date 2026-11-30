@@ -40,8 +40,9 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
 
 /* ---------------------------------------------------------------- app frame */
 #app { max-width: 620px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; padding-bottom: calc(88px + var(--sb)); }
-.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; padding: calc(14px + var(--st)) 18px 12px; background: linear-gradient(180deg, var(--bg) 70%, rgba(28, 15, 8, 0)); }
+.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; padding: calc(10px + var(--st)) 18px 8px; background: linear-gradient(180deg, var(--bg) 70%, rgba(28, 15, 8, 0)); }
 .top .hi { flex: 1; min-width: 0; }
+.greet { margin: 6px 20px 14px; font-family: var(--title); font-size: 23px; font-weight: 700; line-height: 1.15; color: var(--ink); letter-spacing: 0; }
 .top .hi small { display: block; font-size: 14px; color: var(--dim); font-weight: 400; }
 .top .hi b { display: block; font-family: var(--title); font-weight: 400; font-size: 27px; letter-spacing: .04em; line-height: 1; }
 .seg { display: flex; padding: 3px; border-radius: 999px; background: rgba(255, 244, 228, .08); border: 1px solid var(--line); }
@@ -206,7 +207,7 @@ body.offline .card.net, body.offline .hero.net { filter: grayscale(.85) brightne
 [data-theme=paper] #intro h2 { text-shadow: none; letter-spacing: 0; font-weight: 700; } [data-theme=paper] #intro p { color: var(--dim); } [data-theme=paper] #intro .dots i { background: rgba(45, 33, 80, .2); }
 [data-theme=paper] #intro .seg { background: #fff; }
 /* the Boumi wordmark (the o is a fingerprint): navy letters by day, light letters at night and over pictures */
-.top .hi .wm { display: block; width: 142px; height: 50px; margin-top: 1px; background: url(boumi-day.svg) left center/contain no-repeat; }
+.top .hi .wm { display: block; width: 112px; height: 40px; background: url(boumi-day.svg) left center/contain no-repeat; }
 [data-theme=night] .top .hi .wm { background-image: url(boumi-night.svg); }
 #intro .logo .wm { display: block; width: 128px; height: 46px; background: url(boumi-night-blink.svg) left center/contain no-repeat; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .55)); }
 /* lot 3: story of the day, the path of a series, bedtime message */
@@ -402,13 +403,14 @@ body.offline .card.net, body.offline .hero.net { filter: grayscale(.85) brightne
 </script>
 <div id="app">
   <header class="top">
-    <div class="hi"><small id="greet"></small><b class="wm" role="img" aria-label="Boumi"></b></div>
+    <div class="hi"><b class="wm" role="img" aria-label="Boumi"></b></div>
     <button class="who press" id="who" hidden></button>
   </header>
   <button class="dodopill press" id="dodopill" hidden></button>
   <div class="offline-note"><svg class="i" viewBox="0 0 24 24"><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0M12 19h.01M3 3l18 18"/></svg><span data-t="offnote"></span></div>
 
   <section class="view on" id="v-home">
+    <h1 class="greet" id="greet"></h1>
     <a class="hero press" id="hero"></a>
     <div id="daily"></div>
     <div id="rails"></div>
