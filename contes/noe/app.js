@@ -6,7 +6,7 @@
 import { PANELS, TITLE, WHO } from './story.js?v=202610270300';
 
 import { goFull, keepFull, iosTip } from '../fs.js?v=202611250700';
-import { feel, picked } from '../feel.js?v=202611292100';
+import { feel, picked } from '../feel.js?v=202611292300';
 const $ = (id) => document.getElementById(id);
 // the language: from the stories page (?lang=), else the last one chosen, else the phone's
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
@@ -390,6 +390,7 @@ async function show(i, back = false) {
   await sleep(450); if (gone()) return;
   if (p.sfx) { sfx(p.sfx); await sleep(1200); if (gone()) return; } // the panel's own sound first, then the story
   for (const ln of p.lines) { await say(ln); if (gone()) return; }
+  feel.wrapActs?.(acts); // the class mode needs to know which act runs
   if (p.act) { clearTexts(); await acts[p.act.kind](p.act); if (gone()) return; for (const ln of p.act.then || []) { await say(ln); if (gone()) return; } }
   busy = false; $('next').classList.add('on');
   if (i === PANELS.length - 1) setTimeout(end, 1800);

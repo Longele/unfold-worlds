@@ -38,7 +38,7 @@ if (inApp) { H.classList.add('inapp'); H.dataset.tone = night ? 'night' : 'day';
 if (classe) {
   H.classList.add('classe');
   // the first touch or key: full screen, and the screen stays awake; the mouse pointer hides when still
-  const big = () => { try { if (!document.fullscreenElement) H.requestFullscreen?.().catch(() => {}); navigator.wakeLock?.request('screen').catch(() => {}); } catch {} };
+  const big = () => { micOn(); try { if (!document.fullscreenElement) H.requestFullscreen?.().catch(() => {}); navigator.wakeLock?.request('screen').catch(() => {}); } catch {} };
   addEventListener('pointerdown', big, { once: true, capture: true }); addEventListener('keydown', big, { once: true, capture: true });
   // a presentation remote sends Page Down / Page Up: the same as Space (go on) and the left arrow (back)
   addEventListener('keydown', (e) => { const k = { PageDown: ' ', PageUp: 'ArrowLeft' }[e.key]; if (!k) return; e.preventDefault(); e.stopImmediatePropagation(); dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })); setTimeout(() => dispatchEvent(new KeyboardEvent('keyup', { key: k, bubbles: true })), 60); }, true);
@@ -239,8 +239,107 @@ html.classe .feelhome { position: fixed; right: 3vw; bottom: 4vh; z-index: 30; f
 html.classe .endcard { overflow-y: auto; justify-content: flex-start; padding-top: 4vh; }
 `;
 css.textContent += `.feelparty { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 98; pointer-events: none; }`;
+// ---- class mode: the whole class moves the story. Each act gets an instruction for a group (a gesture with a
+// sound), and the computer's microphone listens to the room: clapping, shouting or blowing fills a meter (or, for the
+// calm moments, silence does); when it is full the act moves on as if Space was pressed. Only the sound level is read:
+// nothing is recorded or sent. The leader can always press Space instead.
+const G = (fr, en, mode = 'loud') => ({ fr, en, mode });
+const COUNT = G('Comptez tous ensemble, à voix haute !', 'Count out loud, all together!');
+const HELLO = G('Dites bonjour tous ensemble, très fort !', 'Say hello all together, loud!');
+const TRACE = G('Tracez le chemin en l’air avec le doigt… et tapez des pieds !', 'Trace the way in the air with your finger… and stamp your feet!');
+const DRIVE = G('Tenez le volant… « vroum vroum ! »', 'Hold the wheel… “vroom vroom!”');
+const LOOK = G('Faites des jumelles avec vos mains… cherchez… et criez « là ! »', 'Make binoculars with your hands… look… and shout “there!”');
+const HUSH = G('Chut… silence complet !', 'Shh… total silence!', 'quiet');
+const LAND = G('Comptez ensemble : 3, 2, 1… on se pose !', 'Count together: 3, 2, 1… landing!');
+const GROUP = {
+  count: COUNT, moons: COUNT, taps: G('Tapez tous dans vos mains, en rythme !', 'Everybody clap, in rhythm!'),
+  lots: G('Secouez le pot imaginaire… « chik chik chik ! »', 'Shake the pretend pot… “chik chik chik!”'),
+  drop: G('Portez-les tous ensemble : 1, 2, 3, hop !', 'Carry them together: 1, 2, 3, hop!'), feed: G('Donnez-leur à manger : « miam miam ! »', 'Feed them: “yum yum!”'),
+  pairs: G('Faites monter les animaux : imitez leurs cris !', 'Bring the animals in: make their sounds!'),
+  heart: G('Main sur le cœur… chut, silence complet', 'Hand on your heart… shh, total silence', 'quiet'), still: G('Ne bougez plus… chut !', 'Freeze… shh!', 'quiet'),
+  quiet: HUSH, silent: HUSH, lamp: G('Chut… on cherche dans le noir, sans un bruit', 'Shh… we search in the dark, without a sound', 'quiet'),
+  rock: G('Bercez le bébé dans vos bras… tout doucement, chut', 'Rock the baby in your arms… gently, shh', 'quiet'),
+  swaddle: G('Emmaillotez le bébé… tout doucement, chut', 'Swaddle the baby… gently, shh', 'quiet'),
+  hello: HELLO, greet: HELLO, ask: G('Demandez-le tous ensemble, très fort !', 'Ask it all together, loud!'),
+  sounds: G('Appelez-les tous ensemble : « ohé ! »', 'Call them all together: “hey!”'),
+  shout: G('Criez tous ensemble, très fort !', 'Shout all together, loud!'), stopstar: G('Criez « STOP ! » tous ensemble !', 'Shout “STOP!” all together!'),
+  paint: G('Peignez dans l’air avec vos mains… « fchhh ! »', 'Paint in the air with your hands… “fshhh!”'), rub: G('Frottez vos mains très vite… « chhhh ! »', 'Rub your hands really fast… “shhhh!”'),
+  path: TRACE, trace: TRACE, walk: G('Marchez sur place en tapant des pieds !', 'Walk on the spot, stamping your feet!'),
+  row: G('Ramez tous ensemble : « oh hisse ! »', 'Row all together: “heave ho!”'), steer: DRIVE, drive: DRIVE, wheels: DRIVE,
+  fly: G('Battez des ailes… « fouuuu ! »', 'Flap your wings… “whoosh!”'), leap: G('Sautez sur place tous ensemble !', 'Jump on the spot, all together!'), jump: G('Sautez sur place tous ensemble !', 'Jump on the spot, all together!'),
+  blow: G('Soufflez tous très fort !', 'Everybody blow really hard!'), storm: G('Faites la tempête : « wouuuuh ! »', 'Make the storm: “woooosh!”'), rain: G('Tapotez vos genoux comme la pluie !', 'Pat your knees like the rain!'),
+  loupe: G('Cherchez avec les yeux… et criez « trouvé ! »', 'Look with your eyes… and shout “found it!”'), binocs: LOOK, scope: LOOK,
+  skyfind: G('Montrez l’étoile du doigt et criez « là ! »', 'Point at the star and shout “there!”'), portal: G('Comptez ensemble : 3, 2, 1… partez !', 'Count together: 3, 2, 1… go!'),
+  carnet: G('Applaudissez !', 'Applause!'), stamp: G('Applaudissez !', 'Applause!'), grow: G('Levez-vous doucement comme la plante, en tapant des mains !', 'Rise slowly like the plant, clapping your hands!'),
+  lights: G('Allumez la ville : tapez dans vos mains !', 'Light up the city: clap your hands!'), fish: G('Nagez avec les bras… « splash ! »', 'Swim with your arms… “splash!”'),
+  release: G('Ouvrez les mains… « envole-toi ! »', 'Open your hands… “fly away!”'), landing: LAND, retro: LAND, press: G('Poussez tous ensemble : « hop ! »', 'Push all together: “hop!”'),
+  choice: G('Votez à main levée ! Le moniteur clique sur le choix de la classe.', 'Vote with your hands up! The leader clicks the class’s choice.', 'vote'),
+};
+const GDEF = G('Tapez tous dans vos mains !', 'Everybody clap your hands!');
+const GT = { fr: { all: '👐 TOUS ENSEMBLE', loud: ['👏 Plus fort !', '👏 Encore !', '🎉 Bravo !'], quiet: ['🤫 Chut…', '🤫 Encore un peu…', '🎉 Bravo !'], nomic: 'Le moniteur avance avec Espace' },
+  en: { all: '👐 ALL TOGETHER', loud: ['👏 Louder!', '👏 Keep going!', '🎉 Well done!'], quiet: ['🤫 Shh…', '🤫 A little more…', '🎉 Well done!'], nomic: 'The leader moves on with Space' } };
+let mic = null; // null: not asked yet, false: refused or missing
+async function micOn() {
+  if (mic !== null || !classe) return; mic = false;
+  try { const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false } });
+    const ac = new (window.AudioContext || window.webkitAudioContext)(), an = ac.createAnalyser(); an.fftSize = 1024; ac.createMediaStreamSource(st).connect(an);
+    mic = { an, buf: new Float32Array(an.fftSize) }; if (gbox) groupShow(gkind); } catch { mic = false; }
+}
+const level = () => { mic.an.getFloatTimeDomainData(mic.buf); let q = 0; for (const v of mic.buf) q += v * v; return Math.sqrt(q / mic.buf.length); };
+// a short press for the lively acts; the calm ones (hold still, keep the secret) need Space held, like a finger kept on the screen
+const press = (hold = 80) => { dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true })); setTimeout(() => dispatchEvent(new KeyboardEvent('keyup', { key: ' ', bubbles: true })), hold); };
+const gstack = []; let gbox = null, gkind = '', graf = 0;
+function groupShow(kind) {
+  gkind = kind; const g = GROUP[kind] || GDEF, lang = H.lang === 'en' ? 'en' : 'fr', L = GT[lang]; cancelAnimationFrame(graf);
+  if (!gbox) { gbox = document.createElement('div'); gbox.className = 'feelgroup'; document.body.append(gbox); }
+  const meter = g.mode !== 'vote' && mic;
+  gbox.className = 'feelgroup ' + g.mode;
+  gbox.innerHTML = `<small>${L.all}</small><b>${g[lang]}</b><span class="sub"></span>${meter ? '<div class="gm"><i></i><em></em></div>' : g.mode === 'vote' ? '' : `<span class="nomic">${L.nomic}</span>`}`;
+  H.classList.add('grouping');
+  setTimeout(() => { const h = document.getElementById('hint'); if (gbox && h && h.textContent && !h.classList.contains('tap')) gbox.querySelector('.sub').textContent = h.textContent; }, 400);
+  if (!meter) return;
+  const fill = gbox.querySelector('.gm i'), lab = gbox.querySelector('.gm em'), t0 = performance.now(), cal = [];
+  let p = 0, last = t0, base = 0.01, rest = 0, rounds = 0;
+  const tick = (now) => {
+    const dt = Math.min(64, now - last); last = now; const v = level();
+    if (now - t0 < 1400) { cal.push(v); if (now - t0 > 700) base = Math.min(0.03, cal.slice().sort((a, b) => a - b)[cal.length >> 1]); }
+    else if (now < rest) {}
+    else if (g.mode === 'quiet') { if (v < Math.max(0.02, base * 1.4)) p += dt / 3200; else p = Math.max(0, p - dt / 700); }
+    else { const thr = Math.max(0.045, base * 2.4); if (v > thr) p += (dt / 1700) * Math.min(2, v / thr); else p = Math.max(0, p - dt / 5000); }
+    if (p >= 1) { const hold = g.mode === 'quiet' ? 3600 : 80; p = 0; rounds++; rest = now + hold + 1500; gbox.classList.remove('win'); void gbox.offsetWidth; gbox.classList.add('win'); buzz([60, 40, 90]); press(hold); }
+    fill.style.width = (p * 100).toFixed(1) + '%';
+    lab.textContent = now < rest ? L[g.mode === 'quiet' ? 'quiet' : 'loud'][2] : L[g.mode === 'quiet' ? 'quiet' : 'loud'][rounds ? 1 : 0];
+    graf = requestAnimationFrame(tick);
+  };
+  graf = requestAnimationFrame(tick);
+}
+function groupHide() { cancelAnimationFrame(graf); gbox?.remove(); gbox = null; H.classList.remove('grouping'); }
+css.textContent += `
+html.classe.grouping .hint:not(.tap) { display: none !important; }
+.feelgroup { position: fixed; left: 50%; bottom: 14px; z-index: 40; translate: -50% 0; width: min(880px, 92vw); padding: 14px 26px 18px; border-radius: 28px; text-align: center; color: #fff;
+  background: rgba(20, 24, 60, .86); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 18px 50px rgba(0,0,0,.45); font-family: 'Fredoka', 'Comic Neue', system-ui, sans-serif; animation: gin .45s cubic-bezier(.34,1.56,.64,1) both; }
+@keyframes gin { from { opacity: 0; transform: translateY(20px) scale(.96); } }
+.feelgroup small { display: block; font-size: clamp(13px, 1.3vw, 19px); font-weight: 700; letter-spacing: .14em; color: #ffd166; }
+.feelgroup b { display: block; margin: 4px 0 2px; font-size: clamp(24px, 3vw, 46px); line-height: 1.12; font-weight: 700; text-wrap: balance; }
+.feelgroup .sub { display: block; font-size: clamp(13px, 1.2vw, 18px); opacity: .7; min-height: 1.2em; }
+.feelgroup .nomic { display: block; margin-top: 6px; font-size: clamp(13px, 1.2vw, 18px); opacity: .75; }
+.feelgroup .gm { position: relative; height: clamp(30px, 3.6vw, 48px); margin-top: 12px; border-radius: 999px; background: rgba(255,255,255,.14); overflow: hidden; }
+.feelgroup .gm i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit; background: linear-gradient(90deg, #e9694a, #ffd166); transition: width .12s linear; }
+.feelgroup.quiet .gm i { background: linear-gradient(90deg, #5b7fd6, #a9c4ff); }
+.feelgroup .gm em { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: clamp(16px, 1.8vw, 26px); text-shadow: 0 1px 6px rgba(0,0,0,.5); }
+.feelgroup.win { animation: gwin .6s ease; } @keyframes gwin { 30% { transform: scale(1.05); box-shadow: 0 0 0 6px #ffd166, 0 18px 50px rgba(0,0,0,.45); } }
+/* on a landscape screen the cue sits beside the picture, never over it (the act's objects are often at the bottom) */
+@media (min-aspect-ratio: 5/4) { .feelgroup { left: auto; right: 3vw; bottom: auto; top: 50%; translate: 0 -50%; width: min(460px, calc(50vw - 24vh - 40px)); padding: 22px 24px 24px; } }
+`;
 export const feel = {
   // the page to open on: where the child stopped, unless they asked to start again
+  // class mode: each story hands its acts over once; every act then shows the group instruction while it runs
+  wrapActs(acts) {
+    if (!classe || acts.__group) return; acts.__group = 1;
+    for (const k of Object.keys(acts)) { const f = acts[k]; if (typeof f !== 'function' || k === 'seq' || k === 'swap') continue;
+      acts[k] = function () { const r = f.apply(this, arguments); gstack.push(k); groupShow(k);
+        Promise.resolve(r).finally(() => { const i = gstack.lastIndexOf(k); if (i >= 0) gstack.splice(i, 1); gstack.length ? groupShow(gstack[gstack.length - 1]) : groupHide(); }); return r; }; }
+  },
   resume(panels) { const p = saved(); return !restart && p && p.at < panels.length ? p.at : 0; },
   sfx(n) { if (!QUIET.test(n)) buzz(HAPPY.test(n) ? [45, 60, 70] : 30); },
   page(i, n) { const all = read(), p = all[ID] || {}; p.at = i; p.of = n; p.t = Date.now(); all[ID] = p; write(all); if (sleepy) sleep(); },

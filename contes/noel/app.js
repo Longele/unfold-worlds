@@ -6,7 +6,7 @@
 import { PANELS, TITLE, WHO, AFTER_BRANCH } from './story.js?v=202611281400';
 
 import { goFull, keepFull, iosTip } from '../fs.js?v=202611250700';
-import { feel, picked } from '../feel.js?v=202611292100';
+import { feel, picked } from '../feel.js?v=202611292300';
 const $ = (id) => document.getElementById(id);
 // the language: from the stories page (?lang=), else the last one chosen, else the phone's
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
@@ -771,6 +771,7 @@ async function show(i, back = false) {
   await sleep(450); if (gone()) return;
   if (p.film) { await film(p.film); for (const v of document.querySelectorAll('#panel .vid:not(.loopv)')) { v.classList.remove('in'); setTimeout(() => v.remove(), 900); } if (gone()) return; } // a short film first (back from the nativity)
   if (p.sfx) { sfx(p.sfx); await sleep(1200); if (gone()) return; } // the panel's own sound first, then the story
+  feel.wrapActs?.(acts); // the class mode needs to know which act runs
   const early = p.act?.pre ? acts[p.act.kind](p.act) : null; // some scenes start moving while the narrator speaks
   for (const ln of p.lines) { await say(ln); if (gone()) return; }
   if (p.act) { clearTexts(); await (early || acts[p.act.kind](p.act)); if (gone()) return; for (const ln of p.act.then || []) { if (ln.sfx) { sfx(ln.sfx); await sleep(900); } await say(ln); if (gone()) return; } }

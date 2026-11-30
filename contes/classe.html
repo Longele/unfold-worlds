@@ -66,14 +66,14 @@ const ORDER = ['bible', 'noel', 'lina', 'nala'];
 const T = {
   fr: { tag: 'Mode classe', h1: 'Une histoire, toute la classe ensemble', lead: 'Pour l’école du dimanche, le catéchisme ou la classe : l’histoire est projetée en grand, la voix la raconte, et les enfants font les gestes ensemble.',
     s1: 'Branchez l’ordinateur à une télé ou un projecteur, avec le son. Ouvrez la fiche du moniteur pour préparer.',
-    s2: 'Lancez l’histoire : elle passe en plein écran. Quand « Tous ensemble » s’affiche, faites le geste avec les enfants, puis touchez l’écran ou appuyez sur Espace.',
+    s2: 'Lancez l’histoire et autorisez le micro. À chaque moment « Tous ensemble », la classe fait le geste en tapant des mains, en criant ou en faisant silence : la jauge se remplit et l’histoire avance toute seule. Espace marche aussi.',
     s3: 'À la fin : des questions pour la classe, et un code que les parents scannent pour revivre l’histoire à la maison.',
-    play: 'Projeter', sheet: 'Fiche du moniteur', foot: 'Gratuit pour les églises et les écoles. Sans compte, sans publicité, rien n’est collecté.' },
+    play: 'Projeter', sheet: 'Fiche du moniteur', foot: 'Gratuit pour les églises et les écoles. Sans compte, sans publicité, rien n’est collecté. Le micro ne mesure que le niveau du bruit de la salle : rien n’est enregistré ni envoyé.' },
   en: { tag: 'Class mode', h1: 'One story, the whole class together', lead: 'For Sunday school, catechism or class: the story is projected big, the voice tells it, and the children make the gestures together.',
     s1: 'Connect the computer to a TV or projector, with sound. Open the leader’s sheet to prepare.',
-    s2: 'Start the story: it goes full screen. When “All together” shows, make the gesture with the children, then tap the screen or press Space.',
+    s2: 'Start the story and allow the microphone. At each “All together” moment, the class makes the gesture by clapping, shouting or keeping silent: the meter fills and the story moves on by itself. Space works too.',
     s3: 'At the end: questions for the class, and a code parents scan to live the story again at home.',
-    play: 'Project', sheet: 'Leader’s sheet', foot: 'Free for churches and schools. No account, no ads, nothing collected.' },
+    play: 'Project', sheet: 'Leader’s sheet', foot: 'Free for churches and schools. No account, no ads, nothing collected. The microphone only measures the room’s noise level: nothing is recorded or sent.' },
 };
 let lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('contes-lang') || ((navigator.language || '').startsWith('fr') ? 'fr' : 'en');
 function render() {
