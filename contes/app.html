@@ -419,6 +419,7 @@ body.offline .card.net, body.offline .hero.net { filter: grayscale(.85) brightne
     <div class="box"><h4 data-t="kidsT"></h4><p data-t="kidsS"></p><div id="kidsbox"></div></div>
     <div class="box" id="b-voice"><h4><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span data-t="msgT"></span></h4><p id="msgS"></p><div id="voicebox"></div></div>
     <div class="box"><h4><span class="moon">☾</span><span data-t="dodoT"></span></h4><p data-t="dodoS"></p><div class="seg" id="dodoseg"><button data-dodo="off" data-t="dOff"></button><button data-dodo="one" data-t="dOne"></button><button data-dodo="15" data-t="d15"></button><button data-dodo="30" data-t="d30"></button></div></div>
+    <div class="box"><h4><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span data-t="classT"></span></h4><p data-t="classS"></p><a class="btn press" href="classe.html" id="goclass"><span data-t="classB"></span></a></div>
     <div class="box"><h4 data-t="offT"></h4><p data-t="offS"></p><button class="btn press" id="gooff"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-t="offB"></span></button></div>
     <div class="box"><h4 data-t="sndT"></h4><p data-t="sndS"></p><div class="seg" id="sndseg"><button data-snd="1" data-t="yes"></button><button data-snd="0" data-t="no"></button></div></div>
     <div class="box"><h4 data-t="themeT"></h4><p data-t="themeS"></p><div class="seg" id="themes"><button data-th="auto" data-t="thAuto"></button><button data-th="paper" data-t="thDay"></button><button data-th="night" data-t="thNight"></button></div></div>
@@ -467,10 +468,12 @@ body.offline .card.net, body.offline .hero.net { filter: grayscale(.85) brightne
 <script type="module">
 import { register, files, status, download, remove, standalone, ios, canOffline } from './offline.js';
 import { LEARN } from './learn.js?v=202611291800';
+import { SERIES } from './catalog.js?v=202611292100';
 const VERSION = '1.4';
 const T = {
   fr: { app: 'Boumi', morning: 'Bonjour !', after: 'Bon après-midi !', evening: 'Bonsoir !', night: 'Une histoire avant de dormir ?',
     offnote: 'Pas de réseau : les histoires téléchargées s’ouvrent quand même.', cont: 'Continuer', feat: 'À découvrir', listen: 'Écouter', min: 'min', ep: 'Épisode', stories: 'histoires', story: 'histoire',
+    classT: 'École du dimanche, classe', classS: 'Projetez une histoire sur une télé ou un projecteur : la voix raconte, toute la classe fait les gestes, et chaque enfant repart avec un code pour la revivre à la maison. Fiche du moniteur incluse.', classB: 'Ouvrir le mode classe',
     kidsT: 'Les enfants', kidsS: 'Chacun ses autocollants et sa page. Tout reste sur ce téléphone.', addKid: 'Ajouter un enfant', delKidQ: (n) => `Retirer ${n || 'cet enfant'} ? Ses autocollants et sa progression seront effacés de ce téléphone.`, whoT: 'Qui écoute une histoire ?',
     learnT: (n) => n ? `Ce que ${n} a appris` : 'Ce que votre enfant a appris', learnS: 'Ce que chaque histoire enseigne, et des questions pour en parler ensemble.', learnNone: 'Les découvertes apparaîtront ici dès la première histoire.', talkT: 'Pour en parler ensemble', ongoing: 'En cours', doneL: 'Terminée',
     dodoT: 'Mode dodo', dodoS: 'La nuit étoilée, puis l’app dit bonne nuit toute seule. Seul un parent peut la rouvrir.', dOff: 'Non', dOne: '1 histoire', d15: '15 min', d30: '30 min', dLeft: (m) => `Mode dodo · encore ${m} min`, dLast: 'Mode dodo · dernière histoire', gnT: (n) => n ? `Bonne nuit, ${n}` : 'Bonne nuit', gnS: 'Les histoires dorment aussi. À demain !', gnB: 'Parents',
@@ -492,6 +495,7 @@ const T = {
     s3t: 'Partout, <em>même sans internet</em>', s3p: 'Téléchargez les histoires une fois, et lisez-les en voiture, en avion ou au lit.' },
   en: { app: 'Boumi', morning: 'Good morning!', after: 'Good afternoon!', evening: 'Good evening!', night: 'A story before bed?',
     offnote: 'No network: downloaded stories still open.', cont: 'Continue', feat: 'Discover', listen: 'Listen', min: 'min', ep: 'Episode', stories: 'stories', story: 'story',
+    classT: 'Sunday school, class', classS: 'Project a story on a TV or projector: the voice tells it, the whole class makes the gestures, and each child leaves with a code to live it again at home. Leader’s sheet included.', classB: 'Open class mode',
     kidsT: 'Children', kidsS: 'Each one has their own stickers and page. Everything stays on this phone.', addKid: 'Add a child', delKidQ: (n) => `Remove ${n || 'this child'}? Their stickers and progress will be deleted from this phone.`, whoT: 'Who is listening to a story?',
     learnT: (n) => n ? `What ${n} learned` : 'What your child learned', learnS: 'What each story teaches, and questions to talk about together.', learnNone: 'Discoveries will show up here after the first story.', talkT: 'To talk about together', ongoing: 'In progress', doneL: 'Finished',
     dodoT: 'Bedtime mode', dodoS: 'The starry night, then the app says good night by itself. Only a parent can open it again.', dOff: 'Off', dOne: '1 story', d15: '15 min', d30: '30 min', dLeft: (m) => `Bedtime · ${m} min left`, dLast: 'Bedtime · last story', gnT: (n) => n ? `Good night, ${n}` : 'Good night', gnS: 'The stories are sleeping too. See you tomorrow!', gnB: 'Parents',
@@ -513,20 +517,6 @@ const T = {
     s3t: 'Anywhere, <em>even offline</em>', s3p: 'Download the stories once, and read them in the car, on a plane or in bed.' },
 };
 // the series and their stories (id = folder)
-const SERIES = [
-  { id: 'noel', fr: { name: 'Noël', d: 'Noël à vivre en BD : la naissance de Jésus, puis les mages et l’étoile.' }, en: { name: 'Christmas', d: 'Christmas as a comic to live: the birth of Jesus, then the wise men and the star.' },
-    tales: [{ id: 'noel', img: 'noel/art/n0.jpg', min: 9, ep: 1, fr: { t: 'La plus belle nuit', s: 'la naissance de Jésus' }, en: { t: 'The most beautiful night', s: 'the birth of Jesus' } },
-      { id: 'noel2', img: 'noel2/art/q7.jpg', min: 8, ep: 2, fr: { t: 'Les mages', s: 'et l’étoile' }, en: { t: 'The wise men', s: 'and the star' } }] },
-  { id: 'lina', fr: { name: 'Lina', d: 'Une petite exploratrice, sa loupe et ses jumelles : chaque histoire est une enquête dans la nature.' }, en: { name: 'Lina', d: 'A little explorer with her magnifying glass and binoculars: every story is an investigation in nature.' },
-    tales: [{ id: 'lina', img: 'lina/art/l10.jpg', min: 5, ep: 1, fr: { t: 'Lina', s: 'et les petites traces' }, en: { t: 'Lina', s: 'and the tiny tracks' } },
-      { id: 'lina2', img: 'lina2/art/b5b.jpg', min: 6, ep: 2, fr: { t: 'Lina', s: 'et le papillon secret' }, en: { t: 'Lina', s: 'and the secret butterfly' } }] },
-  { id: 'nala', fr: { name: 'Nala', d: 'Une petite astronaute et Bip, son robot en carton, partent explorer l’espace.' }, en: { name: 'Nala', d: 'A little astronaut and Bip, her cardboard robot, set off to explore space.' },
-    tales: [{ id: 'nala', img: 'nala/art/k3.jpg', min: 6, ep: 1, fr: { t: 'Nala', s: 'et la fusée en carton' }, en: { t: 'Nala', s: 'and the cardboard rocket' } },
-      { id: 'nala2', img: 'nala2/art/m6.jpg?v=2', min: 7, ep: 2, fr: { t: 'Nala', s: 'et la planète rouge' }, en: { t: 'Nala', s: 'and the red planet' } }] },
-  { id: 'bible', fr: { name: 'La Bible en BD', d: 'Les grands récits de la Bible, à vivre en BD, avec un peu de science en chemin.' }, en: { name: 'Bible stories', d: 'The great stories of the Bible as comics, with a little science along the way.' },
-    tales: [{ id: 'noe', img: 'noe/art/n5.jpg', min: 4, fr: { t: 'Noé', s: 'et l’arche' }, en: { t: 'Noah', s: 'and the ark' } },
-      { id: 'jonas', img: 'jonas/art/j13.jpg', min: 9, fr: { t: 'Jonas', s: 'et le grand poisson' }, en: { t: 'Jonah', s: 'and the great fish' } }] },
-];
 const ALL = SERIES.flatMap((s) => s.tales.filter((t) => !t.soon).map((t) => ({ ...t, series: s }))); // an episode still to come is shown in its series, but cannot be opened
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 const Q = new URLSearchParams(location.search);
@@ -535,7 +525,7 @@ function theme() { let t = Q.get('theme') || (() => { try { return localStorage.
 theme();
 let lang = Q.get('lang') || store.get('contes-lang') || ((navigator.language || '').startsWith('fr') ? 'fr' : 'en');
 const inApp = true; // this page is the installed app's home (the web library is index.html)
-try { sessionStorage.setItem('contes-inapp', '1'); } catch {}
+try { sessionStorage.setItem('contes-inapp', '1'); sessionStorage.removeItem('contes-classe'); } catch {}
 const android = /Android/.test(navigator.userAgent);
 const $ = (s) => document.querySelector(s);
 const ui = (() => {

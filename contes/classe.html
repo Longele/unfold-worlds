@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boumi · Mode classe</title>
+<meta name="description" content="Boumi en classe : un moniteur projette l'histoire, toute la classe fait les gestes ensemble.">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face { font-family: 'Fredoka'; font-weight: 400 700; src: url(fonts/fredoka.woff2) format('woff2'); font-display: swap; }
+:root { --bg: #fff8ef; --card: #fff; --ink: #22284c; --dim: #625c78; --sun: #e9694a; --gold: #f3b33d; --line: rgba(34, 40, 76, .1); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 500 18px/1.45 'Fredoka', system-ui, sans-serif; }
+a { color: inherit; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 32px 60px; }
+header { display: flex; align-items: center; gap: 18px; padding: 26px 0 10px; }
+header img { height: 54px; }
+.tag { padding: 6px 14px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 16px; font-weight: 600; }
+.seg { margin-left: auto; display: flex; padding: 4px; border-radius: 999px; background: #fff; box-shadow: 0 4px 14px var(--line); }
+.seg button { border: 0; background: none; padding: 8px 16px; border-radius: 999px; font: 600 16px 'Fredoka', sans-serif; color: var(--dim); cursor: pointer; }
+.seg button.on { background: var(--ink); color: #fff; }
+h1 { margin: 26px 0 8px; font-size: clamp(34px, 4vw, 52px); line-height: 1.05; text-wrap: balance; }
+.lead { margin: 0 0 26px; max-width: 760px; color: var(--dim); font-size: 20px; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 40px; }
+.step { padding: 20px; border-radius: 22px; background: #fff; box-shadow: 0 10px 26px var(--line); }
+.step b { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 10px; border-radius: 50%; background: var(--sun); color: #fff; font-size: 20px; }
+.step p { margin: 0; font-size: 17px; }
+h2 { display: flex; align-items: center; gap: 10px; margin: 32px 0 14px; font-size: 28px; }
+h2::before { content: ''; width: 14px; height: 14px; border-radius: 50%; background: var(--sc, var(--sun)); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.card { display: flex; flex-direction: column; border-radius: 24px; overflow: hidden; background: #fff; box-shadow: 0 12px 28px var(--line); }
+.card .im { aspect-ratio: 16 / 10; background: center/cover; }
+.card .tx { flex: 1; padding: 16px 18px 6px; }
+.card h3 { margin: 0; font-size: 23px; line-height: 1.1; } .card h3 em { display: block; font-style: normal; font-size: 17px; color: var(--dim); font-weight: 500; }
+.card .ref { margin: 8px 0 0; font-size: 15px; color: var(--sc, var(--sun)); font-weight: 600; }
+.card .act { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 18px 18px; }
+.card .act .btn { white-space: nowrap; padding: 12px 14px; } .card .act .btn.ghost { flex: 1 1 auto; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 18px; border: 0; border-radius: 16px; font: 600 17px 'Fredoka', sans-serif; text-decoration: none; cursor: pointer; }
+.btn.main { flex: 1; color: #fff; background: linear-gradient(180deg, #f27c59, #e15e3e); box-shadow: 0 8px 20px rgba(225, 94, 62, .35); }
+.btn.ghost { background: rgba(34, 40, 76, .07); color: var(--ink); }
+.btn:hover { filter: brightness(1.05); } .btn:active { transform: scale(.97); }
+.s-noel { --sc: #d9573f; } .s-lina { --sc: #4fa98a; } .s-nala { --sc: #5b7fd6; } .s-bible { --sc: #d99a2b; }
+footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--dim); font-size: 16px; }
+@media (max-width: 800px) { .steps { grid-template-columns: 1fr; } .wrap { padding: 0 18px 40px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><img src="boumi-day.svg" alt="Boumi"><span class="tag" data-t="tag"></span>
+    <div class="seg"><button data-lang="fr">Français</button><button data-lang="en">English</button></div></header>
+  <h1 data-t="h1"></h1>
+  <p class="lead" data-t="lead"></p>
+  <div class="steps">
+    <div class="step"><b>1</b><p data-t="s1"></p></div>
+    <div class="step"><b>2</b><p data-t="s2"></p></div>
+    <div class="step"><b>3</b><p data-t="s3"></p></div>
+  </div>
+  <div id="list"></div>
+  <footer data-t="foot"></footer>
+</div>
+<script type="module">
+import { SERIES } from './catalog.js?v=202611292100';
+import { LEARN } from './learn.js?v=202611291800';
+// Bible and Christmas first: the stories a Sunday school is most likely to project
+const ORDER = ['bible', 'noel', 'lina', 'nala'];
+const T = {
+  fr: { tag: 'Mode classe', h1: 'Une histoire, toute la classe ensemble', lead: 'Pour l’école du dimanche, le catéchisme ou la classe : l’histoire est projetée en grand, la voix la raconte, et les enfants font les gestes ensemble.',
+    s1: 'Branchez l’ordinateur à une télé ou un projecteur, avec le son. Ouvrez la fiche du moniteur pour préparer.',
+    s2: 'Lancez l’histoire : elle passe en plein écran. Quand « Tous ensemble » s’affiche, faites le geste avec les enfants, puis touchez l’écran ou appuyez sur Espace.',
+    s3: 'À la fin : des questions pour la classe, et un code que les parents scannent pour revivre l’histoire à la maison.',
+    play: 'Projeter', sheet: 'Fiche du moniteur', foot: 'Gratuit pour les églises et les écoles. Sans compte, sans publicité, rien n’est collecté.' },
+  en: { tag: 'Class mode', h1: 'One story, the whole class together', lead: 'For Sunday school, catechism or class: the story is projected big, the voice tells it, and the children make the gestures together.',
+    s1: 'Connect the computer to a TV or projector, with sound. Open the leader’s sheet to prepare.',
+    s2: 'Start the story: it goes full screen. When “All together” shows, make the gesture with the children, then tap the screen or press Space.',
+    s3: 'At the end: questions for the class, and a code parents scan to live the story again at home.',
+    play: 'Project', sheet: 'Leader’s sheet', foot: 'Free for churches and schools. No account, no ads, nothing collected.' },
+};
+let lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('contes-lang') || ((navigator.language || '').startsWith('fr') ? 'fr' : 'en');
+function render() {
+  document.documentElement.lang = lang; const L = T[lang];
+  for (const el of document.querySelectorAll('[data-t]')) el.textContent = L[el.dataset.t];
+  for (const b of document.querySelectorAll('[data-lang]')) b.classList.toggle('on', b.dataset.lang === lang);
+  const series = [...SERIES].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+  document.getElementById('list').innerHTML = series.map((s) => `<section class="s-${s.id}"><h2>${s[lang].name}</h2><div class="grid">${s.tales.filter((t) => !t.soon).map((t) => `
+    <article class="card"><i class="im" style="background-image:url(${t.img})"></i><div class="tx"><h3>${t[lang].t}<em>${t[lang].s}</em></h3>${LEARN[t.id]?.ref ? `<p class="ref">${LEARN[t.id].ref[lang]}</p>` : ''}</div>
+      <div class="act"><a class="btn main" data-play href="${t.id}/?lang=${lang}&classe=1">▶ ${L.play}</a><a class="btn ghost" href="fiche.html?id=${t.id}&lang=${lang}" target="_blank" rel="noopener">${L.sheet}</a></div></article>`).join('')}</div></section>`).join('');
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-lang]'); if (b) { lang = b.dataset.lang; try { localStorage.setItem('contes-lang', lang); } catch {} render(); }
+  if (e.target.closest('[data-play]')) try { sessionStorage.setItem('contes-classe', '1'); } catch {}
+});
+render();
+</script>
+</body>
+</html>

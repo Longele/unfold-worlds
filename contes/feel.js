@@ -9,29 +9,43 @@
 // Everything stays on the device (localStorage); nothing is sent.
 import { LEARN } from './learn.js?v=202611291800';
 const ID = location.pathname.split('/').filter(Boolean).pop();
+// class mode (Sunday school, classe.html): a leader projects the story and the class makes the gestures together;
+// nothing is saved on the leader's device (no progress, no bedtime), and the end shows a QR code to replay at home
+let classe = false; try { classe = new URLSearchParams(location.search).has('classe') || sessionStorage.getItem('contes-classe') === '1'; if (classe) sessionStorage.setItem('contes-classe', '1'); } catch {}
 // each child has their own progress (the app's Parents space); the first child keeps the original key
 const KID = (() => { try { return localStorage.getItem('contes-kid-on'); } catch { return null; } })();
 const KEY = !KID || KID === 'k1' ? 'contes-prog' : 'contes-prog-' + KID;
-const dodoGet = () => { try { return JSON.parse(localStorage.getItem('contes-dodo') || 'null'); } catch { return null; } };
+const dodoGet = () => { if (classe) return null; try { return JSON.parse(localStorage.getItem('contes-dodo') || 'null'); } catch { return null; } };
 const dodoSet = (d) => { try { localStorage.setItem('contes-dodo', JSON.stringify(d)); } catch {} };
 const NEXT = { lina: 'lina2', nala: 'nala2', noel: 'noel2' };
-const T = { fr: { next: 'Épisode suivant', sticker: 'Nouvel autocollant !', go: 'Suivant', talk: 'Pour en parler ensemble', talkS: 'Quelques questions à poser à votre enfant :', gn: 'Bonne nuit' }, en: { next: 'Next episode', sticker: 'New sticker!', go: 'Next', talk: 'To talk about together', talkS: 'A few questions to ask your child:', gn: 'Good night' } };
+const T = { fr: { next: 'Épisode suivant', sticker: 'Nouvel autocollant !', go: 'Suivant', talk: 'Pour en parler ensemble', talkS: 'Quelques questions à poser à votre enfant :', gn: 'Bonne nuit', talkC: 'Questions pour la classe', talkCS: 'À poser au groupe, sans bonne ou mauvaise réponse :', home: 'Continue à la maison !', homeS: 'Montre ce code à tes parents : ils le scannent avec leur téléphone, et tu revis l’histoire chez toi.' }, en: { next: 'Next episode', sticker: 'New sticker!', go: 'Next', talk: 'To talk about together', talkS: 'A few questions to ask your child:', gn: 'Good night', talkC: 'Questions for the class', talkCS: 'To ask the group, with no right or wrong answer:', home: 'Keep going at home!', homeS: 'Show this code to your parents: they scan it with their phone, and you live the story again at home.' } };
 
 const buzz = (p) => { try { navigator.vibrate?.(p); } catch {} };
 const QUIET = /^(page|theme|amb|flutter|whoosh|wind|rain|sea|night)/;
 const HAPPY = /found|uncurl|chime|ding|yay|good|win|sparkle|magic|done|bell|tada|cheer|hug|ok/;
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
-const write = (all) => { try { localStorage.setItem(KEY, JSON.stringify(all)); } catch {} };
+const write = (all) => { if (classe) return; try { localStorage.setItem(KEY, JSON.stringify(all)); } catch {} };
 
 // in the app? (the app's home leaves a mark for the session; an installed web app runs standalone)
 let inApp = false;
 try { inApp = sessionStorage.getItem('contes-inapp') === '1' || new URLSearchParams(location.search).has('app'); } catch {}
-inApp = inApp || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
+inApp = inApp || classe || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
 let th = 'auto'; try { th = localStorage.getItem('contes-theme') || 'auto'; } catch {}
 const hr = new Date().getHours(), night = th === 'night' || (th === 'auto' && (hr >= 19 || hr < 7)) || !!dodoGet();
 const H = document.documentElement;
 H.style.setProperty('--feel', night ? '#ffd166' : '#ed6d4a'); H.style.setProperty('--feelink', night ? '#1a1d52' : '#fff');
 if (inApp) { H.classList.add('inapp'); H.dataset.tone = night ? 'night' : 'day'; }
+if (classe) {
+  H.classList.add('classe');
+  // the first touch or key: full screen, and the screen stays awake; the mouse pointer hides when still
+  const big = () => { try { if (!document.fullscreenElement) H.requestFullscreen?.().catch(() => {}); navigator.wakeLock?.request('screen').catch(() => {}); } catch {} };
+  addEventListener('pointerdown', big, { once: true, capture: true }); addEventListener('keydown', big, { once: true, capture: true });
+  // a presentation remote sends Page Down / Page Up: the same as Space (go on) and the left arrow (back)
+  addEventListener('keydown', (e) => { const k = { PageDown: ' ', PageUp: 'ArrowLeft' }[e.key]; if (!k) return; e.preventDefault(); e.stopImmediatePropagation(); dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })); setTimeout(() => dispatchEvent(new KeyboardEvent('keyup', { key: k, bubbles: true })), 60); }, true);
+  // home and "more stories" lead back to the class page, not to the website
+  const back = () => { for (const l of document.querySelectorAll('a[href="../"]')) l.href = '../classe.html'; }; document.readyState === 'loading' ? addEventListener('DOMContentLoaded', back) : back();
+  let idle = 0; addEventListener('mousemove', () => { H.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => H.classList.add('idle'), 2500); });
+}
 
 // line icons drawn as CSS masks, so a button's text can change language without losing its picture
 const MASK = (d) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='${d}'/></svg>`)}")`;
@@ -207,6 +221,23 @@ function party(first) {
       if (p.star) star(p.r); else x.fillRect(-p.r, -p.r * .45, p.r * 2, p.r * .9); x.restore(); }
     if (e < dur) requestAnimationFrame(f); else c.remove(); })(t0);
 }
+css.textContent += `
+/* class mode: on a big screen the group cue is large, says "all together", and the pointer hides */
+html.classe .hint.on { font-size: clamp(20px, 2.6vw, 40px) !important; padding: .5em 1.1em !important; max-width: 80vw; }
+html.classe .hint.on:not(.tap)::before { content: '👐 TOUS ENSEMBLE'; display: block; margin-bottom: .2em; font-size: .55em; letter-spacing: .14em; color: var(--feel); }
+html[lang=en].classe .hint.on:not(.tap)::before { content: '👐 ALL TOGETHER'; }
+html.classe.idle, html.classe.idle * { cursor: none !important; }
+/* no dock on the big screen (a click, Space or a presentation remote moves on): the picture takes the height */
+html.classe .foot, html.classe .keys { display: none !important; }
+html.classe .page { padding: 58px 8px 84px !important; }
+html.classe .hint { bottom: 14px !important; }
+html.classe .hint.on { flex-direction: column; gap: 0; }
+html.classe .feeltalk { max-width: 760px; font-size: clamp(16px, 1.7vw, 26px); } html.classe .feeltalk summary { font-size: .9em; }
+html.classe .feelhome { position: fixed; right: 3vw; bottom: 4vh; z-index: 30; flex-direction: column; text-align: center; gap: 10px; max-width: min(300px, 26vw); margin: 0; font-size: clamp(13px, 1.2vw, 18px); box-shadow: 0 16px 40px rgba(0,0,0,.4); } html.classe .feelhome img { width: clamp(120px, 15vw, 230px); height: auto; } html.classe .feelhome b { font-size: 1.35em; }
+.feelhome { display: flex; align-items: center; gap: 18px; margin-top: 18px; max-width: 520px; padding: 14px; border-radius: 22px; background: #fff; color: #22284c; text-align: left; font: 500 16px/1.35 'Fredoka', 'Comic Neue', system-ui, sans-serif; }
+.feelhome img { flex: none; width: 132px; height: 132px; } .feelhome b { display: block; font-size: 22px; margin-bottom: 4px; }
+html.classe .endcard { overflow-y: auto; justify-content: flex-start; padding-top: 4vh; }
+`;
 css.textContent += `.feelparty { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 98; pointer-events: none; }`;
 export const feel = {
   // the page to open on: where the child stopped, unless they asked to start again
@@ -225,7 +256,8 @@ export const feel = {
     const X = inApp && LEARN[ID]?.[lang];
     if (X && card && !card.querySelector('.feeltalk')) {
       const b = document.createElement('details'); b.className = 'feeltalk';
-      b.innerHTML = `<summary>💬 ${L.talk}</summary><p>${L.talkS}</p><ol>${X.talk.map((q) => `<li>${q}</li>`).join('')}</ol>`; card.append(b);
+      b.innerHTML = `<summary>💬 ${classe ? L.talkC : L.talk}</summary><p>${classe ? L.talkCS : L.talkS}</p><ol>${X.talk.map((q) => `<li>${q}</li>`).join('')}</ol>`; card.append(b);
+      if (classe) { b.open = true; const q = document.createElement('div'); q.className = 'feelhome'; q.innerHTML = `<img src="../qr/${ID}.svg" alt=""><div><b>${L.home}</b><span>${L.homeS}</span></div>`; card.append(q); }
     }
     const nx = d ? null : NEXT[ID];
     if (nx && card && !card.querySelector('.feelnext')) {

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boumi · Fiche du moniteur</title>
+<link rel="icon" href="icon-192.png">
+<style>
+/* the leader's sheet: one A4 page, printed or read on screen before the class */
+@font-face { font-family: 'Fredoka'; font-weight: 400 700; src: url(fonts/fredoka.woff2) format('woff2'); font-display: swap; }
+@page { size: A4; margin: 14mm; }
+:root { --ink: #22284c; --dim: #625c78; --sun: #e9694a; --line: rgba(34, 40, 76, .14); }
+* { box-sizing: border-box; }
+body { margin: 0; background: #ece6dc; color: var(--ink); font: 500 15px/1.45 'Fredoka', system-ui, sans-serif; }
+.page { max-width: 210mm; min-height: 297mm; margin: 24px auto; padding: 16mm 15mm; background: #fff; box-shadow: 0 10px 40px rgba(0, 0, 0, .12); }
+.bar { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.bar img { height: 36px; } .bar span { padding: 4px 12px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 600; }
+.bar button { margin-left: auto; border: 0; padding: 10px 16px; border-radius: 12px; background: linear-gradient(180deg, #f27c59, #e15e3e); color: #fff; font: 600 15px 'Fredoka', sans-serif; cursor: pointer; }
+.head { display: grid; grid-template-columns: 1fr 52mm; gap: 18px; align-items: center; padding-bottom: 14px; border-bottom: 2px solid var(--line); }
+h1 { margin: 0; font-size: 30px; line-height: 1.05; } h1 em { display: block; font-style: normal; font-size: 19px; color: var(--dim); font-weight: 500; }
+.ref { margin: 8px 0 0; color: var(--sun); font-weight: 600; }
+.head i { display: block; aspect-ratio: 4 / 3; border-radius: 14px; background: center/cover; }
+h2 { margin: 18px 0 6px; font-size: 17px; letter-spacing: .06em; text-transform: uppercase; color: var(--sun); }
+ul, ol { margin: 0; padding-left: 22px; } li { margin: 4px 0; }
+ul.learn { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+ul.learn li { display: flex; gap: 8px; margin: 0; padding: 8px 10px; border-radius: 10px; background: #fbf6ef; }
+.home { display: flex; align-items: center; gap: 16px; margin-top: 18px; padding: 12px; border: 2px dashed var(--line); border-radius: 14px; }
+.home img { width: 34mm; height: 34mm; } .home b { display: block; font-size: 17px; } .home small { color: var(--dim); }
+@media print { body { background: #fff; } .page { margin: 0; box-shadow: none; min-height: 0; padding: 0; } .bar button { display: none; } }
+</style>
+</head>
+<body>
+<div class="page" id="page"></div>
+<script type="module">
+import { SERIES } from './catalog.js?v=202611292100';
+import { LEARN } from './learn.js?v=202611291800';
+const Q = new URLSearchParams(location.search), lang = Q.get('lang') === 'en' ? 'en' : 'fr';
+const t = SERIES.flatMap((s) => s.tales).find((x) => x.id === Q.get('id')) || SERIES[0].tales[0], X = LEARN[t.id], K = X?.[lang];
+const T = {
+  fr: { tag: 'Fiche du moniteur', print: 'Imprimer', learn: 'Ce que les enfants vont apprendre', run: 'Déroulé', talk: 'Questions pour la classe',
+    steps: ['Avant : branchez l’ordinateur à une télé ou un projecteur, testez le son, ouvrez l’histoire depuis la page « Mode classe ».', 'Pendant : la voix raconte. Quand le bandeau « Tous ensemble » apparaît, faites le geste avec les enfants (toucher, frotter, tracer en l’air, compter, chanter), puis touchez l’écran ou appuyez sur Espace.', 'Après : posez les questions ci-dessous. Il n’y a pas de bonne ou de mauvaise réponse : laissez les enfants raconter.', 'À la maison : à la fin, l’écran montre un code. Les parents le scannent pour revivre l’histoire avec leur enfant.'],
+    home: 'Continuer à la maison', homeS: 'Les parents scannent ce code avec leur téléphone : l’histoire s’ouvre, gratuite, sans compte.' },
+  en: { tag: 'Leader’s sheet', print: 'Print', learn: 'What the children will learn', run: 'How it goes', talk: 'Questions for the class',
+    steps: ['Before: connect the computer to a TV or projector, test the sound, open the story from the “Class mode” page.', 'During: the voice tells the story. When the “All together” banner shows, make the gesture with the children (touch, rub, trace in the air, count, sing), then tap the screen or press Space.', 'After: ask the questions below. There is no right or wrong answer: let the children tell.', 'At home: at the end, the screen shows a code. Parents scan it to live the story again with their child.'],
+    home: 'Keep going at home', homeS: 'Parents scan this code with their phone: the story opens, free, with no account.' },
+}[lang];
+document.documentElement.lang = lang; document.title = `Boumi · ${T.tag} · ${t[lang].t}`;
+document.getElementById('page').innerHTML = `
+  <div class="bar"><img src="boumi-day.svg" alt="Boumi"><span>${T.tag}</span><button onclick="print()">${T.print}</button></div>
+  <div class="head"><div><h1>${t[lang].t}<em>${t[lang].s}</em></h1>${X?.ref ? `<p class="ref">${X.ref[lang]}</p>` : ''}</div><i style="background-image:url(${t.img})"></i></div>
+  ${K ? `<h2>${T.learn}</h2><ul class="learn">${K.learn.map(([e, w]) => `<li><span>${e}</span>${w}</li>`).join('')}</ul>` : ''}
+  <h2>${T.run}</h2><ol>${T.steps.map((x) => `<li>${x}</li>`).join('')}</ol>
+  ${K ? `<h2>${T.talk}</h2><ol>${K.talk.map((q) => `<li>${q}</li>`).join('')}</ol>` : ''}
+  <div class="home"><img src="qr/${t.id}.svg" alt=""><div><b>${T.home}</b><small>${T.homeS}</small><br><small>unfoldworlds.com/contes/${t.id}/</small></div></div>`;
+</script>
+</body>
+</html>
