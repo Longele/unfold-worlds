@@ -43,6 +43,20 @@ h2::before { content: ''; width: 14px; height: 14px; border-radius: 50%; backgro
 footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--dim); font-size: 16px; }
 @media (max-width: 800px) { .steps { grid-template-columns: 1fr; } .wrap { padding: 0 18px 40px; } }
 </style>
+<style>
+/* Gouache (2026-11-30): the same painted buttons and type as the app (see contes-src/app/gouache.py) */
+@font-face { font-family: 'Andika'; font-weight: 400; src: url(fonts/andika-400.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Andika'; font-weight: 700; src: url(fonts/andika-700.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Fraunces'; font-weight: 600 800; src: url(fonts/fraunces.woff2) format('woff2'); font-display: swap; }
+body { background: #f6efe3; font-family: 'Andika', system-ui, sans-serif; font-weight: 400; }
+h1, h2, .card h3, .btn, .step b, .tag, .seg button { font-family: 'Fraunces', Georgia, serif !important; font-weight: 700; letter-spacing: -.01em; }
+.card h3 em, .lead, .step p { font-family: 'Andika', system-ui, sans-serif; }
+.btn { border-radius: 0; } .btn.main { background: url(ui/sw-ve.svg) 0 0 / 100% 100% no-repeat; box-shadow: none; filter: drop-shadow(0 8px 14px rgba(150, 50, 20, .3)); color: #fff8ec; } .btn.ghost { background: url(ui/sw-dim.svg) 0 0 / 100% 100% no-repeat; color: #22284c; }
+.step b { background: url(ui/ci-ve.svg) 0 0 / 100% 100% no-repeat; color: #fff8ec; }
+.tag { background: url(ui/sw-ink.svg) 0 0 / 100% 100% no-repeat; border-radius: 0; color: #fff8ec; }
+.seg { border-radius: 4px; } .seg button { border-radius: 0; } .seg button.on { background: url(ui/sw-ink.svg) 0 0 / 100% 100% no-repeat; color: #fff8ec; }
+.card, .step { border-radius: 10px; }
+</style>
 </head>
 <body>
 <div class="wrap">

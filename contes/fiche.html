@@ -28,6 +28,19 @@ ul.learn li { display: flex; gap: 8px; margin: 0; padding: 8px 10px; border-radi
 .home img { width: 34mm; height: 34mm; } .home b { display: block; font-size: 17px; } .home small { color: var(--dim); }
 @media print { body { background: #fff; } .page { margin: 0; box-shadow: none; min-height: 0; padding: 0; } .bar button { display: none; } }
 </style>
+<style>
+/* Gouache (2026-11-30): the same painted buttons and type as the app (see contes-src/app/gouache.py) */
+@font-face { font-family: 'Andika'; font-weight: 400; src: url(fonts/andika-400.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Andika'; font-weight: 700; src: url(fonts/andika-700.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Fraunces'; font-weight: 600 800; src: url(fonts/fraunces.woff2) format('woff2'); font-display: swap; }
+body { font-family: 'Andika', system-ui, sans-serif; font-weight: 400; }
+h1, h2, .bar span, .bar button, .home b { font-family: 'Fraunces', Georgia, serif !important; font-weight: 700; }
+h1 em { font-family: 'Andika', system-ui, sans-serif; font-weight: 400; }
+:root { --sun: #c4462b; --ink: #22284c; }
+.bar span { background: url(ui/sw-ink.svg) 0 0 / 100% 100% no-repeat; border-radius: 0; color: #fff8ec; }
+.bar button { background: url(ui/sw-ve.svg) 0 0 / 100% 100% no-repeat; border-radius: 0; color: #fff8ec; padding: 11px 20px; }
+@media print { .bar span { background: none; color: var(--ink); padding: 0; } }
+</style>
 </head>
 <body>
 <div class="page" id="page"></div>
