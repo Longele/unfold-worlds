@@ -1,7 +1,7 @@
 {
  "id": "/contes/",
- "name": "Contes à écouter et à toucher",
- "short_name": "Contes",
+ "name": "Boumi, histoires à vivre",
+ "short_name": "Boumi",
  "description": "Des BD racontées à voix haute, que l’enfant fait avancer du bout du doigt. En français et en anglais, même sans internet.",
  "lang": "fr",
  "start_url": "app.html?app=1",

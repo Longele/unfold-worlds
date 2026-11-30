@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>Contes · Unfold Worlds</title>
+<title>Boumi · Unfold Worlds</title>
 <meta name="description" content="Des BD à écouter et à toucher, pour les enfants : Lina et le papillon secret, Nala et la fusée en carton, Noé et l’arche, Jonas et le grand poisson.">
 <meta name="theme-color" content="#1c0f08">
 <link rel="manifest" href="app.webmanifest">
@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Contes">
-<meta property="og:title" content="Contes pour enfants · Unfold Worlds">
+<meta name="apple-mobile-web-app-title" content="Boumi">
+<meta property="og:title" content="Boumi, histoires à vivre du bout du doigt">
 <meta property="og:description" content="Des histoires à écouter et à toucher, pour les enfants.">
 <meta property="og:image" content="https://unfoldworlds.com/covers/contes.jpg">
 <link rel="icon" href="icon-192.png">
@@ -207,6 +207,10 @@ body.offline .card.net, body.offline .hero.net { filter: grayscale(.85) brightne
 [data-theme=paper] #intro .slide::after { background: linear-gradient(180deg, rgba(0, 0, 0, .1) 0%, rgba(255, 245, 230, 0) 32%, rgba(255, 245, 230, .9) 60%, var(--bg) 78%); }
 [data-theme=paper] #intro h2 { text-shadow: none; letter-spacing: 0; font-weight: 700; } [data-theme=paper] #intro p { color: var(--dim); } [data-theme=paper] #intro .dots i { background: rgba(45, 33, 80, .2); }
 [data-theme=paper] #intro .seg { background: #fff; }
+/* the Boumi wordmark (the o is a fingerprint): navy letters by day, light letters at night and over pictures */
+.top .hi .wm { display: block; width: 118px; height: 42px; margin-top: 1px; background: url(boumi-day.png) left center/contain no-repeat; }
+[data-theme=night] .top .hi .wm { background-image: url(boumi-night.png); }
+#intro .logo .wm { display: block; width: 104px; height: 37px; background: url(boumi-night.png) left center/contain no-repeat; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .55)); }
 /* lot 3: story of the day, the path of a series, bedtime message */
 .daily { display: flex; align-items: center; gap: 14px; margin: 10px 18px 22px; padding: 10px; border-radius: 22px; background: var(--bg2); box-shadow: 0 10px 26px rgba(34, 40, 76, .1); color: var(--ink); }
 .daily .im { flex: none; width: 74px; height: 74px; border-radius: 16px; background: center/cover; }
@@ -372,7 +376,7 @@ body.offline .card.net, body.offline .hero.net { filter: grayscale(.85) brightne
 <div id="app">
   <header class="top">
     <i class="logo"></i>
-    <div class="hi"><small id="greet"></small><b data-t="app"></b></div>
+    <div class="hi"><small id="greet"></small><b class="wm" role="img" aria-label="Boumi"></b></div>
     <button class="who press" id="who" hidden></button>
   </header>
   <button class="dodopill press" id="dodopill" hidden></button>
@@ -419,7 +423,7 @@ body.offline .card.net, body.offline .hero.net { filter: grayscale(.85) brightne
     <div class="box"><h4 data-t="sndT"></h4><p data-t="sndS"></p><div class="seg" id="sndseg"><button data-snd="1" data-t="yes"></button><button data-snd="0" data-t="no"></button></div></div>
     <div class="box"><h4 data-t="themeT"></h4><p data-t="themeS"></p><div class="seg" id="themes"><button data-th="auto" data-t="thAuto"></button><button data-th="paper" data-t="thDay"></button><button data-th="night" data-t="thNight"></button></div></div>
     <div class="box"><h4 data-t="langT"></h4><p data-t="langS"></p><div class="seg" id="langpar"><button data-lang="fr">Français</button><button data-lang="en">English</button></div></div>
-    <div class="box" id="b-android"><h4><svg class="i" viewBox="0 0 24 24"><path d="M7.5 9.5h9v7.5a1.5 1.5 0 0 1-1.5 1.5h-6A1.5 1.5 0 0 1 7.5 17zM7.5 8.5a4.5 4.5 0 0 1 9 0zM9.5 5L8.5 3.5M14.5 5l1-1.5M5.5 10v5M18.5 10v5M10 18.5V21M14 18.5V21"/></svg><span data-t="apk"></span></h4><p data-t="apkS"></p><a class="btn press" id="apk" href="android/Contes.apk" download="Contes.apk"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-t="apkB"></span></a></div>
+    <div class="box" id="b-android"><h4><svg class="i" viewBox="0 0 24 24"><path d="M7.5 9.5h9v7.5a1.5 1.5 0 0 1-1.5 1.5h-6A1.5 1.5 0 0 1 7.5 17zM7.5 8.5a4.5 4.5 0 0 1 9 0zM9.5 5L8.5 3.5M14.5 5l1-1.5M5.5 10v5M18.5 10v5M10 18.5V21M14 18.5V21"/></svg><span data-t="apk"></span></h4><p data-t="apkS"></p><a class="btn press" id="apk" href="android/Boumi.apk" download="Boumi.apk"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-t="apkB"></span></a></div>
     <div class="box" id="b-ios"><h4 data-t="iosT"></h4><ol><li data-h="ios1"></li><li data-h="ios2"></li><li data-h="ios3"></li></ol></div>
     <div class="box" id="b-pwa"><h4 data-t="install"></h4><p data-t="pwaS"></p><button class="btn press" id="inst" data-t="install"></button></div>
     <div class="box"><button class="btn ghost press" id="replayintro" data-t="intro"></button></div>
@@ -454,7 +458,7 @@ body.offline .card.net, body.offline .hero.net { filter: grayscale(.85) brightne
 </div>
 
 <div id="intro" role="dialog" aria-modal="true">
-  <div class="logo"><i></i><span data-t="app"></span></div>
+  <div class="logo"><i></i><span class="wm" role="img" aria-label="Boumi"></span></div>
   <button class="skip" id="skip" data-t="skip"></button>
   <div class="slides" id="slides"></div>
   <div class="ctl"><div class="dots" id="idots"></div><button class="btn full press" id="inext"></button></div>
@@ -463,9 +467,9 @@ body.offline .card.net, body.offline .hero.net { filter: grayscale(.85) brightne
 <script type="module">
 import { register, files, status, download, remove, standalone, ios, canOffline } from './offline.js';
 import { LEARN } from './learn.js?v=202611291800';
-const VERSION = '1.3';
+const VERSION = '1.4';
 const T = {
-  fr: { app: 'Contes', morning: 'Bonjour !', after: 'Bon après-midi !', evening: 'Bonsoir !', night: 'Une histoire avant de dormir ?',
+  fr: { app: 'Boumi', morning: 'Bonjour !', after: 'Bon après-midi !', evening: 'Bonsoir !', night: 'Une histoire avant de dormir ?',
     offnote: 'Pas de réseau : les histoires téléchargées s’ouvrent quand même.', cont: 'Continuer', feat: 'À découvrir', listen: 'Écouter', min: 'min', ep: 'Épisode', stories: 'histoires', story: 'histoire',
     kidsT: 'Les enfants', kidsS: 'Chacun ses autocollants et sa page. Tout reste sur ce téléphone.', addKid: 'Ajouter un enfant', delKidQ: (n) => `Retirer ${n || 'cet enfant'} ? Ses autocollants et sa progression seront effacés de ce téléphone.`, whoT: 'Qui écoute une histoire ?',
     learnT: (n) => n ? `Ce que ${n} a appris` : 'Ce que votre enfant a appris', learnS: 'Ce que chaque histoire enseigne, et des questions pour en parler ensemble.', learnNone: 'Les découvertes apparaîtront ici dès la première histoire.', talkT: 'Pour en parler ensemble', ongoing: 'En cours', doneL: 'Terminée',
@@ -479,14 +483,14 @@ const T = {
     offT: 'Hors ligne', offS: 'Téléchargez les histoires pour la voiture, l’avion ou le lit : elles s’ouvrent ensuite sans internet.', of: 'sur', onphone: 'sur le téléphone', all: 'Tout télécharger', allok: 'Tout est sur le téléphone', mb: 'Mo', ready: 'Sur le téléphone', dl: 'Télécharger', del: 'Supprimer', delq: 'Supprimer cette histoire du téléphone ? Elle restera disponible avec internet.', need: 'Réseau requis',
     parT: 'Espace parents', parS: 'Réglages, installation, et ce que fait l’application.', langT: 'Langue des histoires', langS: 'Les voix, les textes et l’appli changent de langue ensemble.',
     apk: 'Application Android', apkS: 'Installez l’appli sur un téléphone Android : une icône, le plein écran, les histoires hors ligne.', apkB: 'Télécharger (5 Mo)',
-    iosT: 'Sur iPhone et iPad', ios1: 'Dans Safari, touchez <b>Partager</b>', ios2: 'Choisissez <b>Sur l’écran d’accueil</b>', ios3: 'L’icône <b>Contes</b> s’ouvre en plein écran',
-    install: 'Installer l’appli', pwaS: 'Ajoutez Contes à cet appareil, comme une application.',
+    iosT: 'Sur iPhone et iPad', ios1: 'Dans Safari, touchez <b>Partager</b>', ios2: 'Choisissez <b>Sur l’écran d’accueil</b>', ios3: 'L’icône <b>Boumi</b> s’ouvre en plein écran',
+    install: 'Installer l’appli', pwaS: 'Ajoutez Boumi à cet appareil, comme une application.',
     aboutT: 'Pour les 4 à 8 ans', aboutS: 'Des BD racontées à voix haute, que l’enfant fait avancer du bout du doigt. Quelques minutes chacune.', p1: 'Sans publicité', p2: 'Sans compte', p3: 'Sans achat', p4: 'Aucune donnée collectée',
     themeT: 'Couleurs', themeS: 'Jour au départ. Auto : le livre d’images le jour, la nuit étoilée à partir de 19 h.', thAuto: 'Auto', thDay: 'Jour', thNight: 'Nuit', nameT: 'Prénom de l’enfant', nameS: 'Pour lui dire bonjour. Il reste sur ce téléphone.', nameP: 'Prénom', newb: 'Nouveau', soon: 'Bientôt', readb: 'Lu', page: 'page', albumT: 'Mes autocollants', albumS: 'Un autocollant pour chaque histoire terminée.', intro: 'Revoir la présentation', priv: 'Confidentialité', home: 'Unfold Worlds', skip: 'Passer', next: 'Suivant', go: 'C’est parti !',
     s1t: 'Des histoires <em>à écouter</em>', s1p: 'Une voix raconte, les mots s’allument, et l’enfant suit l’histoire en images.',
     s2t: 'Et à toucher <em>du bout du doigt</em>', s2p: 'Chercher à la loupe, coller une fusée, faire voler une colombe : c’est l’enfant qui fait avancer l’histoire.',
     s3t: 'Partout, <em>même sans internet</em>', s3p: 'Téléchargez les histoires une fois, et lisez-les en voiture, en avion ou au lit.' },
-  en: { app: 'Contes', morning: 'Good morning!', after: 'Good afternoon!', evening: 'Good evening!', night: 'A story before bed?',
+  en: { app: 'Boumi', morning: 'Good morning!', after: 'Good afternoon!', evening: 'Good evening!', night: 'A story before bed?',
     offnote: 'No network: downloaded stories still open.', cont: 'Continue', feat: 'Discover', listen: 'Listen', min: 'min', ep: 'Episode', stories: 'stories', story: 'story',
     kidsT: 'Children', kidsS: 'Each one has their own stickers and page. Everything stays on this phone.', addKid: 'Add a child', delKidQ: (n) => `Remove ${n || 'this child'}? Their stickers and progress will be deleted from this phone.`, whoT: 'Who is listening to a story?',
     learnT: (n) => n ? `What ${n} learned` : 'What your child learned', learnS: 'What each story teaches, and questions to talk about together.', learnNone: 'Discoveries will show up here after the first story.', talkT: 'To talk about together', ongoing: 'In progress', doneL: 'Finished',
@@ -500,8 +504,8 @@ const T = {
     offT: 'Offline', offS: 'Download the stories for the car, the plane or bedtime: they then open with no internet.', of: 'of', onphone: 'on this phone', all: 'Download all', allok: 'Everything is on this phone', mb: 'MB', ready: 'On this phone', dl: 'Download', del: 'Remove', delq: 'Remove this story from the phone? It stays available online.', need: 'Needs a network',
     parT: 'For parents', parS: 'Settings, installing, and what the app does.', langT: 'Story language', langS: 'Voices, texts and the app switch language together.',
     apk: 'Android app', apkS: 'Install the app on an Android phone: an icon, full screen, stories offline.', apkB: 'Download (5 MB)',
-    iosT: 'On iPhone and iPad', ios1: 'In Safari, tap <b>Share</b>', ios2: 'Choose <b>Add to Home Screen</b>', ios3: 'The <b>Contes</b> icon opens in full screen',
-    install: 'Install the app', pwaS: 'Add Contes to this device, like an app.',
+    iosT: 'On iPhone and iPad', ios1: 'In Safari, tap <b>Share</b>', ios2: 'Choose <b>Add to Home Screen</b>', ios3: 'The <b>Boumi</b> icon opens in full screen',
+    install: 'Install the app', pwaS: 'Add Boumi to this device, like an app.',
     aboutT: 'For ages 4 to 8', aboutS: 'Picture-book comics read aloud, that the child moves along with a fingertip. A few minutes each.', p1: 'No ads', p2: 'No account', p3: 'No purchases', p4: 'No data collected',
     themeT: 'Colours', themeS: 'Day to start with. Auto: the picture book by day, the starry night from 7 pm.', thAuto: 'Auto', thDay: 'Day', thNight: 'Night', nameT: 'Child’s first name', nameS: 'So we can say hello. It stays on this phone.', nameP: 'First name', newb: 'New', soon: 'Coming soon', readb: 'Read', page: 'page', albumT: 'My stickers', albumS: 'One sticker for each story finished.', intro: 'See the welcome again', priv: 'Privacy', home: 'Unfold Worlds', skip: 'Skip', next: 'Next', go: 'Let’s go!',
     s1t: 'Stories <em>to listen to</em>', s1p: 'A voice tells the story, the words light up, and the child follows in pictures.',
