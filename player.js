@@ -1,11 +1,11 @@
 // Presentation engine: one click = one point. Driven by the paired phone (net.js, peer-to-peer over the internet),
 // a presenter remote (PageDown/PageUp/arrows/B), a mouse (left = next, right = previous, wheel) or the
 // keyboard. The system cursor is never shown; a discreet custom one appears only when useful.
-import { loadProject } from './project.js?v=202612011431';
+import { loadProject } from './project.js?v=202612011448';
 // the world comes from the database (see project.js); everything below is the same engine
 const PROJECT = await loadProject();
 const SCENES = PROJECT.scenes;
-import { setBg, pulse, setTheme, dawn } from './bg.js?v=202612011431';
+import { setBg, pulse, setTheme, dawn } from './bg.js?v=202612011448';
 // a world can bring its own colours (content.theme): the CSS and the light both follow
 if (PROJECT.theme) { document.body.dataset.theme = PROJECT.theme; setTheme(PROJECT.theme); }
 if (PROJECT.bell) A.setBell(PROJECT.bell);
@@ -23,11 +23,11 @@ function cueLight(c) {
 }
 // themes other than flame bring their own stylesheet (fonts included), loaded only for that world
 if (PROJECT.theme && PROJECT.theme !== 'flame' && /^[a-z0-9-]+$/.test(PROJECT.theme)) {
-  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `theme-${PROJECT.theme}.css?v=202612011431`; document.head.append(l);
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `theme-${PROJECT.theme}.css?v=202612011448`; document.head.append(l);
 }
-import * as A from './audio.js?v=202612011431';
-import { host, randCode, cleanRoom } from './net.js?v=202612011431';
-import { CAST_NS } from './cast-config.js?v=202612011431';
+import * as A from './audio.js?v=202612011448';
+import { host, randCode, cleanRoom } from './net.js?v=202612011448';
+import { CAST_NS } from './cast-config.js?v=202612011448';
 
 const $ = (id) => document.getElementById(id);
 const stage = $('stage'), prog = $('prog'), black = $('black'), toast = $('toast'), spotEl = $('spot');
@@ -157,9 +157,12 @@ function setSpot(on) {
 const words = new Map(); // key -> { text, n, t }
 let cloudEl = null;
 const keyOf = (w) => w.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, '').trim();
+let pollEl = null;
 function mountCloud(el) {
-  cloudEl = el.querySelector('#cloud');
-  for (const [k, w] of words) w.el = makeWord(k, w, false);
+  cloudEl = el.querySelector('#cloud'); pollEl = POLL ? el.querySelector('#poll') : null;
+  if (pollEl) pollEl.innerHTML = POLL.map((x) => `<div class="pr"><span class="pl"></span><span class="pb"><i></i></span><span class="pn"></span></div>`).join('');
+  if (pollEl) pollEl.querySelectorAll('.pl').forEach((e, i) => (e.textContent = POLL[i]));
+  if (!pollEl) for (const [k, w] of words) w.el = makeWord(k, w, false);
   const url = audienceURL();
   drawQR(el.querySelector('#qr-mot'), url, '#07090d');
   el.querySelector('#mot-url').textContent = prettyURL(url);
@@ -171,8 +174,19 @@ function makeWord(k, w, fresh) {
   cloudEl.append(s);
   return s;
 }
+function layoutPoll() {
+  const n = POLL.map((x) => words.get(keyOf(x))?.n || 0), tot = n.reduce((a, b) => a + b, 0), max = Math.max(0, ...n);
+  pollEl.querySelectorAll('.pr').forEach((r, i) => {
+    const p = tot ? n[i] / tot : 0;
+    r.querySelector('i').style.width = `${(p * 100).toFixed(1)}%`;
+    r.querySelector('.pn').textContent = tot ? `${Math.round(p * 100)} %` : '';
+    r.classList.toggle('top', max > 0 && n[i] === max);
+  });
+}
 function layoutCloud() {
-  if (!cloudEl || !cur || !SCENES[cur.i].live) return;
+  if (!cur || !SCENES[cur.i].live) return;
+  if (pollEl && pollEl.isConnected) return layoutPoll();
+  if (!cloudEl) return;
   const open = step === 0; // QR still on screen -> keep words left of it
   const cx = open ? 690 : 960, cy = open ? 650 : 620, rx = open ? 1.25 : 1.75;
   const list = [...words.values()].sort((a, b) => b.n - a.n || a.t - b.t);
@@ -205,14 +219,15 @@ function layoutCloud() {
 function countWords() {
   const n = [...words.values()].reduce((a, w) => a + w.n, 0);
   const el = cur?.el.querySelector('#mot-n');
-  if (el) el.textContent = !net.vote ? 'vote fermé' : `${n} mot${n > 1 ? 's' : ''} reçu${n > 1 ? 's' : ''}`;
+  if (el) el.textContent = !net.vote ? 'vote fermé' : POLL ? `${n} réponse${n > 1 ? 's' : ''}` : `${n} mot${n > 1 ? 's' : ''} reçu${n > 1 ? 's' : ''}`;
   const big = cur?.el.querySelector('#mot-big'); if (big) big.textContent = n ? n : '';
 }
 function addWord(text) {
   const k = keyOf(text); if (!k) return;
   let w = words.get(k);
   if (w) w.n++; else { w = { text, n: 1, t: Date.now() }; words.set(k, w); }
-  if (cloudEl && cur && SCENES[cur.i].live) {
+  if (pollEl && pollEl.isConnected) { layoutPoll(); A.bell(Math.min(8, w.n + 2), ROOT[1], 0.06); pulse(0.4); }
+  else if (cloudEl && cur && SCENES[cur.i].live) {
     if (!w.el || !w.el.isConnected) { w.el = makeWord(k, w, true); w.el.style.setProperty('--x', '960px'); w.el.style.setProperty('--y', '1180px'); }
     requestAnimationFrame(() => requestAnimationFrame(() => { w.el.classList.remove('new'); layoutCloud(); }));
     A.play('spark', 0.3 * MIX.spark, 0.9 + Math.random() * 0.4); A.bell(Math.min(8, w.n + 2), ROOT[1], 0.06); pulse(0.4);
@@ -247,6 +262,9 @@ let wordsTotal = 0;
 const site = () => new URL('.', location.href).href;
 const playURL = (extra = {}) => { const u = new URL(location.href); u.hash = ''; for (const k of ['cast', 'room', 'receiver', 'phone']) u.searchParams.delete(k); for (const [k, v] of Object.entries(extra)) u.searchParams.set(k, v); return u.href; };
 // the live question shown on the audience phones comes from the world itself
+// a live scene can be a choice poll (sc.poll = the answers): phones get buttons, one answer each, nothing else accepted
+const POLL = (() => { const sc = SCENES.find((s) => s.live); return Array.isArray(sc?.poll) && sc.poll.length ? sc.poll.map((x) => String(x).slice(0, 40)) : null; })();
+const LIMIT = POLL ? 1 : 3;
 const PROMPT = (() => { const sc = SCENES.find((s) => s.live); if (!sc) return ''; const t = document.createElement('template'); t.innerHTML = sc.html; return (t.content.querySelector('.mot-q')?.textContent || '').replace(/\s+/g, ' ').trim(); })();
 const remoteURL = () => `${site()}remote.html#${net.room}-${net.pin}`;
 const audienceURL = () => `${site()}mot.html#${net.room}`;
@@ -279,12 +297,12 @@ const POINTS = SCENES.map((sc) => {
 const META = SCENES.map(({ id, part, title, notes, min, steps }, i) => ({ id, part, title, notes, min, steps, points: POINTS[i] }));
 
 // the vote opens by itself on the words scene; the presenter's open/close applies to the scene where it was given
-function voteOpen() { return net.force !== null && net.forceAt === idx ? net.force : started && SCENES[idx].id === 'mot'; }
+function voteOpen() { return net.force !== null && net.forceAt === idx ? net.force : started && !!SCENES[idx].live; }
 function pushVote() {
   const open = voteOpen();
   if (open === net.vote) return;
   net.vote = open; voteBadge();
-  net.link?.broadcast({ t: 'vote', open, q: PROMPT, sid: net.sid }); // one message for the whole room
+  net.link?.broadcast({ t: 'vote', open, q: PROMPT, sid: net.sid, choices: POLL }); // one message for the whole room
 }
 function onConn(c) {
   const m = c.metadata || {};
@@ -302,21 +320,22 @@ function onConn(c) {
       c.send({ t: 'meta', scenes: META, audience: audienceURL(), brand: PROJECT.brand, parts: PROJECT.parts, play: playURL() });
       setPaired(); sendState(c);
     } else if (m.role === 'audience') {
-      audience.add(c); c._n = 0; c.send({ t: 'vote', open: voteOpen(), q: PROMPT, sid: net.sid });
+      audience.add(c); c._n = 0; c.send({ t: 'vote', open: voteOpen(), q: PROMPT, sid: net.sid, choices: POLL });
     } else c.close();
   });
   c.on('data', (d) => {
     c._rx = Date.now();
     if (d && d.t === 'ping') { c._hb = true; return c.open && c.send({ t: 'pong' }); }
     if (remotes.has(c)) return onCmd(d);
-    if (audience.has(c) && d && d.t === 'hello') return c.send({ t: 'vote', open: voteOpen(), q: PROMPT, sid: net.sid });
+    if (audience.has(c) && d && d.t === 'hello') return c.send({ t: 'vote', open: voteOpen(), q: PROMPT, sid: net.sid, choices: POLL });
     if (!audience.has(c) || !d || d.t !== 'word') return;
     if (!voteOpen()) return c.send({ t: 'word', ok: false, why: 'closed' });
-    if (c._n >= 3 || Date.now() - (c._t || 0) < 1500) return c.send({ t: 'word', ok: false, why: 'limit', left: Math.max(0, 3 - c._n) });
-    const w = String(d.w || '').replace(/[<>&"]/g, '').replace(/\s+/g, ' ').trim().slice(0, 22);
-    if (!w) return;
+    if (c._n >= LIMIT || Date.now() - (c._t || 0) < 1500) return c.send({ t: 'word', ok: false, why: 'limit', left: Math.max(0, LIMIT - c._n) });
+    let w = String(d.w || '').replace(/[<>&"]/g, '').replace(/\s+/g, ' ').trim().slice(0, POLL ? 40 : 22);
+    if (POLL) w = POLL.find((x) => keyOf(x) === keyOf(w)) || ''; // a poll only counts its own answers
+    if (!w) return c.send({ t: 'word', ok: false, why: 'invalid', left: LIMIT - c._n });
     c._n++; c._t = Date.now(); wordsTotal++;
-    addWord(w); castSend({ t: 'word', w }); c.send({ t: 'word', ok: true, left: 3 - c._n });
+    addWord(w); castSend({ t: 'word', w }); c.send({ t: 'word', ok: true, left: LIMIT - c._n });
     sync(); // live counter on the presenter's phone
   });
   c.on('close', () => { remotes.delete(c); audience.delete(c); setPaired(); });

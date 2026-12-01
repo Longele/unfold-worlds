@@ -242,3 +242,15 @@ body.tv .setup .hint { display: none; }
 #cur.hot .c-ring::before { border-color: rgba(26, 13, 4, .6); background: rgba(255, 244, 230, .12); }
 .pcol .min.sess { font-size: 110px; white-space: nowrap; }
 .pcol .min.sess small { margin: 0 18px 0 0; vertical-align: 0.9em; }
+
+/* live choice poll (scene.poll): one row per answer, the bar is its share of the room */
+.poll { position: absolute; left: 140px; top: 380px; width: 1000px; transition: left 1.2s var(--out), top 1.2s var(--out), width 1.2s var(--out); }
+.poll.lit { left: 140px; top: 330px; width: 1640px; }
+.pr { display: grid; grid-template-columns: 330px 1fr 110px; align-items: center; gap: 26px; margin-bottom: 30px; }
+.poll.lit .pr { grid-template-columns: 420px 1fr 130px; margin-bottom: 40px; }
+.pl { font-family: var(--mono); font-size: 21px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--fg-dim); transition: color 0.6s; }
+.pb { height: 18px; border-radius: 10px; background: rgba(236, 230, 218, 0.07); overflow: hidden; }
+.pb i { display: block; height: 100%; width: 0; border-radius: 10px; background: linear-gradient(90deg, var(--acc), var(--acc2)); transition: width 1.1s var(--out); }
+.pn { font-size: 44px; font-weight: 400; text-align: right; font-variant-numeric: lining-nums tabular-nums; }
+.pr.top .pl { color: var(--fg); }
+.pr.top .pn { color: var(--acc2); }

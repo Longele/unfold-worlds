@@ -23,6 +23,14 @@ button { margin-top: 30px; font: 400 13px 'JetBrains Mono', monospace; letter-sp
 button:disabled { opacity: .4; }
 #msg { margin-top: 22px; min-height: 2.4em; line-height: 1.6; text-transform: none; letter-spacing: .08em; }
 .sent h1 { opacity: .5; }
+/* a choice poll: one big button per answer, one answer per person */
+#choices { display: none; flex-direction: column; gap: 12px; width: min(100%, 380px); margin: 0 auto; }
+.poll #choices { display: flex; } .poll #f { display: none; }
+#choices button { margin: 0; width: 100%; padding: 18px 20px; font: 400 15px 'JetBrains Mono', monospace; letter-spacing: .16em; text-transform: uppercase;
+  background: rgba(236,230,218,.06); color: #ece6da; border: 1px solid rgba(236,230,218,.22); transition: background .25s, border-color .25s, color .25s, opacity .25s; }
+#choices button:active { background: rgba(255,195,90,.18); }
+#choices button.picked { background: linear-gradient(140deg, #ff7a1a, #ffc35a); color: #1a0d04; border-color: transparent; }
+.sent #choices button:not(.picked) { opacity: .35; }
 .flyer { position: fixed; left: 50%; top: 45%; transform: translate(-50%, -50%); font-size: 44px; font-weight: 300; color: #ffc35a; pointer-events: none; transition: transform 1.1s cubic-bezier(.6,0,.2,1), opacity 1.1s; }
 </style>
 </head>
@@ -30,6 +38,7 @@ button:disabled { opacity: .4; }
 <main>
   <div class="mono">Unfold Worlds · en direct</div>
   <h1>Pour vous, le leadership, c’est… <em>en un mot&nbsp;?</em></h1>
+  <div id="choices"></div>
   <form id="f"><input id="w" maxlength="22" autocomplete="off" autocapitalize="off" placeholder="…" enterkeyhint="send"><br><button id="b" disabled>ENVOYER</button></form>
   <div class="mono" id="msg">connexion à l’écran…</div>
 </main>
@@ -38,32 +47,54 @@ import { join, cleanRoom } from './net.js';
 const f = document.getElementById('f'), w = document.getElementById('w'), b = document.getElementById('b'), msg = document.getElementById('msg');
 const room = cleanRoom(location.hash.slice(1));
 const IDLE = 'votre mot apparaît à l’écran, anonymement';
-let open = false, done = false, pending = false, link = null;
+let open = false, done = false, pending = false, link = null, choices = null, picked = '';
+const ch = document.getElementById('choices');
+// the screen sends the answers when the question is a poll: buttons replace the text field
+function setChoices(list) {
+  if (!Array.isArray(list) || !list.length) { choices = null; document.body.classList.remove('poll'); return; }
+  if (choices && choices.join('|') === list.join('|')) return;
+  choices = list; document.body.classList.add('poll'); ch.innerHTML = '';
+  for (const c of list) {
+    const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = c;
+    bt.onclick = () => { if (done) return; picked = c; for (const x of ch.children) x.classList.toggle('picked', x === bt); send(c); };
+    ch.append(bt);
+  }
+  if (done) markPicked();
+}
+function markPicked() { let p = picked; try { p = p || localStorage.getItem(doneKey() + '-pick') || ''; } catch {} for (const x of ch.children) x.classList.toggle('picked', x.textContent === p); }
+function lock(on) { for (const x of ch.children) x.disabled = on; }
 // "already answered" belongs to one showing of the presentation (sid from the screen), not to the room forever
 let sid = '';
 try { localStorage.removeItem('uw-mot-' + room); } catch {}
 const doneKey = () => `uw-mot-${room}-${sid}`;
 function setOpen(o) {
   open = o;
-  if (done) { b.disabled = w.disabled = true; msg.textContent = 'merci, vous avez donné vos mots'; return; }
-  b.disabled = !open;
-  msg.textContent = open ? IDLE : 'le vote ouvre dans un instant…';
-  if (open) { navigator.vibrate && navigator.vibrate(15); if (pending && w.value.trim()) { pending = false; f.requestSubmit(); } }
+  if (done) { b.disabled = w.disabled = true; lock(true); markPicked(); msg.textContent = choices ? 'merci, votre réponse est à l’écran' : 'merci, vous avez donné vos mots'; return; }
+  b.disabled = !open; lock(!open);
+  msg.textContent = open ? (choices ? 'touchez votre réponse, elle apparaît à l’écran' : IDLE) : 'le vote ouvre dans un instant…';
+  if (open) { navigator.vibrate && navigator.vibrate(15); if (pending && choices && picked) { pending = false; send(picked); } else if (pending && w.value.trim()) { pending = false; f.requestSubmit(); } }
 }
-function finish() { done = true; w.disabled = b.disabled = true; document.body.classList.add('sent'); try { if (sid) localStorage.setItem(doneKey(), 'done'); } catch {} }
+function finish() { done = true; w.disabled = b.disabled = true; lock(true); document.body.classList.add('sent'); try { if (sid) { localStorage.setItem(doneKey(), 'done'); if (picked) localStorage.setItem(doneKey() + '-pick', picked); } } catch {} }
+function send(v) {
+  if (!open) { pending = true; msg.textContent = 'le vote ouvre dans un instant… votre réponse partira dès l’ouverture'; return; }
+  lock(true);
+  if (!link?.send({ t: 'word', w: v })) { msg.textContent = 'connexion perdue, réessayez dans un instant'; lock(false); return; }
+  navigator.vibrate && navigator.vibrate(20);
+}
 function onMessage(m) {
   if (m.t === 'vote') {
     if (m.sid && m.sid !== sid) { sid = m.sid; let was = false; try { was = localStorage.getItem(doneKey()) === 'done'; } catch {} done = was; if (!was) { w.disabled = false; document.body.classList.remove('sent'); } }
-    if (m.q) document.querySelector('h1').textContent = m.q; setOpen(m.open);
+    if (m.q) document.querySelector('h1').textContent = m.q; setChoices(m.choices); setOpen(m.open);
   }
   if (m.t === 'word') {
     if (m.ok) {
-      msg.textContent = m.left > 0 ? `merci, c’est à l’écran · encore ${m.left} mot${m.left > 1 ? 's' : ''} possible${m.left > 1 ? 's' : ''}` : 'merci, regardez l’écran';
+      msg.textContent = choices ? 'merci, votre réponse est à l’écran' : m.left > 0 ? `merci, c’est à l’écran · encore ${m.left} mot${m.left > 1 ? 's' : ''} possible${m.left > 1 ? 's' : ''}` : 'merci, regardez l’écran';
       if (!m.left) finish();
     } else if (m.why === 'closed') { setOpen(false); pending = true; msg.textContent = 'le vote ouvre dans un instant… votre mot partira dès l’ouverture'; }
-    else if (m.left === 0) { finish(); msg.textContent = 'merci, vous avez donné vos 3 mots'; }
+    else if (m.left === 0) { finish(); msg.textContent = choices ? 'merci, vous avez déjà répondu' : 'merci, vous avez donné vos 3 mots'; }
+    else if (m.why === 'invalid') { msg.textContent = 'choisissez une des réponses'; }
     else msg.textContent = 'un instant… puis réessayez';
-    setTimeout(() => { if (!done) b.disabled = !open; }, 1200);
+    setTimeout(() => { if (!done) { b.disabled = !open; lock(!open); } }, 1200);
   }
 }
 f.onsubmit = (e) => {

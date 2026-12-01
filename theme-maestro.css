@@ -196,3 +196,13 @@ body[data-theme='maestro'] .words.focus .lit .w > span, body[data-theme='maestro
 .m-podium img { width: 300px; margin: 0 auto; display: block; -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent 100%); mask-image: linear-gradient(180deg, #000 60%, transparent 100%); }
 .m-ens-con { position: absolute; left: 765px; top: 300px; width: 390px; }
 .m-ens-con img { width: 100%; display: block; -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%); mask-image: linear-gradient(180deg, #000 55%, transparent 100%); }
+
+/* the poll: each answer takes a desk colour */
+body[data-theme='maestro'] .pl { font-weight: 700; font-size: 24px; letter-spacing: 0.18em; }
+body[data-theme='maestro'] .poll.lit .pl { font-size: 28px; }
+body[data-theme='maestro'] .pn { font-family: var(--serif); font-weight: 500; }
+body[data-theme='maestro'] .pr:nth-child(1) { --pc: var(--c1); } body[data-theme='maestro'] .pr:nth-child(2) { --pc: var(--c2); }
+body[data-theme='maestro'] .pr:nth-child(3) { --pc: var(--c3); } body[data-theme='maestro'] .pr:nth-child(4) { --pc: var(--c4); }
+body[data-theme='maestro'] .pr:nth-child(5) { --pc: var(--c5); } body[data-theme='maestro'] .pr:nth-child(6) { --pc: var(--c6); }
+body[data-theme='maestro'] .pb i { background: linear-gradient(90deg, color-mix(in srgb, var(--pc) 55%, transparent), var(--pc)); box-shadow: 0 0 24px color-mix(in srgb, var(--pc) 40%, transparent); }
+body[data-theme='maestro'] .pr.top .pn { color: var(--pc); }
