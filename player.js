@@ -1,16 +1,33 @@
 // Presentation engine: one click = one point. Driven by the paired phone (net.js, peer-to-peer over the internet),
 // a presenter remote (PageDown/PageUp/arrows/B), a mouse (left = next, right = previous, wheel) or the
 // keyboard. The system cursor is never shown; a discreet custom one appears only when useful.
-import { loadProject } from './project.js?v=202610231404';
+import { loadProject } from './project.js?v=202612011320';
 // the world comes from the database (see project.js); everything below is the same engine
 const PROJECT = await loadProject();
 const SCENES = PROJECT.scenes;
-import { setBg, pulse, setTheme, dawn } from './bg.js?v=202610231404';
+import { setBg, pulse, setTheme, dawn } from './bg.js?v=202612011320';
 // a world can bring its own colours (content.theme): the CSS and the light both follow
 if (PROJECT.theme) { document.body.dataset.theme = PROJECT.theme; setTheme(PROJECT.theme); }
-import * as A from './audio.js?v=202610231404';
-import { host, randCode, cleanRoom } from './net.js?v=202610231404';
-import { CAST_NS } from './cast-config.js?v=202610231404';
+if (PROJECT.bell) A.setBell(PROJECT.bell);
+if (PROJECT.samples?.pack && Array.isArray(PROJECT.samples.names) && /^[a-z0-9-]+$/.test(PROJECT.samples.pack)) A.addSamples(PROJECT.samples.pack, PROJECT.samples.names.filter((n) => /^[a-z0-9_-]+$/.test(n)));
+// a world's pictures are fetched up front so no scene ever paints half-loaded
+for (const sc of SCENES) for (const m of (sc.html || '').matchAll(/<img[^>]+src="([^"]+)"/g)) { const im = new Image(); im.src = m[1]; }
+// a world's own mix: how loud the generic interface sounds are (1 = as designed, 0 = silent)
+const MIX = { whoosh: 1, tick: 1, spark: 1, awaken: 1, ...(PROJECT.mix || {}) };
+// the orchestra moves the light: the strings shimmer while the hall tunes, and swell with the finale
+function cueLight(c) {
+  const s = String(c).split(' ').map((x) => x.split(':')[0]);
+  if (s.includes('tune')) [0, 1200, 2000, 2600, 3300, 4200, 5200].forEach((t, i) => setTimeout(() => pulse(0.25 + i * 0.08), t));
+  else if (s.includes('finale') || s.includes('chord')) [0, 300, 1100, 2200].forEach((t, i) => setTimeout(() => pulse([1.4, 0.6, 0.9, 0.5][i]), t));
+  else pulse(0.5);
+}
+// themes other than flame bring their own stylesheet (fonts included), loaded only for that world
+if (PROJECT.theme && PROJECT.theme !== 'flame' && /^[a-z0-9-]+$/.test(PROJECT.theme)) {
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `theme-${PROJECT.theme}.css?v=202612011320`; document.head.append(l);
+}
+import * as A from './audio.js?v=202612011320';
+import { host, randCode, cleanRoom } from './net.js?v=202612011320';
+import { CAST_NS } from './cast-config.js?v=202612011320';
 
 const $ = (id) => document.getElementById(id);
 const stage = $('stage'), prog = $('prog'), black = $('black'), toast = $('toast'), spotEl = $('spot');
@@ -73,11 +90,15 @@ function render(i, s, dir = 1) {
   const sc = SCENES[i];
   if (cur && cur.i === i) {
     step = s; apply(cur.el, s, true); sc.onStep?.(s, cur.el, cur.st);
+    if (sc.bgSteps && !spot.on) setBg({ ...sc.bg, ...(Object.entries(sc.bgSteps).filter(([k]) => s >= +k).pop()?.[1] || {}) });
     if (sc.live) layoutCloud();
     if (dir > 0) {
       pulse();
-      A.bell(s, ROOT[sc.part]); A.play('ui_tick', 0.35, 0.9 + s * 0.05);
-      if (sc.stepSnd) A.play(sc.stepSnd, 0.25, 1 + s * 0.04); else A.play('spark', 0.12, 0.8 + s * 0.08);
+      if (sc.cues?.[s]) { A.cue(sc.cues[s]); cueLight(sc.cues[s]); } // an orchestral world: this point has its own instrument
+      else {
+        A.bell(s, ROOT[sc.part]); A.play('ui_tick', 0.35 * MIX.tick, 0.9 + s * 0.05);
+        if (sc.stepSnd) A.play(sc.stepSnd, 0.25 * MIX.spark, 1 + s * 0.04); else A.play('spark', 0.12 * MIX.spark, 0.8 + s * 0.08);
+      }
     } else { pulse(0.3); A.play('ui_tick', 0.22, 0.7); }
     return sync();
   }
@@ -90,11 +111,12 @@ function render(i, s, dir = 1) {
   stage.append(el);
   cur = { i, el, st: {} }; idx = i; step = s;
   document.body.dataset.part = sc.part;
-  if (!spot.on) setBg(sc.bg);
+  if (!spot.on) setBg({ ...sc.bg, ...(Object.entries(sc.bgSteps || {}).filter(([k]) => s >= +k).pop()?.[1] || {}) });
   pulse(sc.chapter ? 1.4 : 0.8);
-  A.play(whoosh++ % 2 ? 'whoosh_b' : 'whoosh_a', sc.chapter ? 0.55 : 0.4, dir > 0 ? 1 : 0.85);
+  A.play(whoosh++ % 2 ? 'whoosh_b' : 'whoosh_a', (sc.chapter ? 0.55 : 0.4) * MIX.whoosh, dir > 0 ? 1 : 0.85);
   if (sc.snd && !sc.snd.startsWith('whoosh')) A.play(sc.snd, sc.chapter ? 0.5 : 0.35);
-  if (dir > 0) A.bell(0, ROOT[sc.part], 0.08);
+  if (dir > 0 && sc.cues?.[s]) { A.cue(sc.cues[s], sc.chapter ? 0.7 : 1); cueLight(sc.cues[s]); }
+  else if (dir > 0) A.bell(0, ROOT[sc.part], 0.08);
   if (sc.live) mountCloud(el);
   requestAnimationFrame(() => requestAnimationFrame(() => {
     el.classList.add('on');
@@ -193,7 +215,7 @@ function addWord(text) {
   if (cloudEl && cur && SCENES[cur.i].live) {
     if (!w.el || !w.el.isConnected) { w.el = makeWord(k, w, true); w.el.style.setProperty('--x', '960px'); w.el.style.setProperty('--y', '1180px'); }
     requestAnimationFrame(() => requestAnimationFrame(() => { w.el.classList.remove('new'); layoutCloud(); }));
-    A.play('spark', 0.3, 0.9 + Math.random() * 0.4); A.bell(Math.min(8, w.n + 2), ROOT[1], 0.06); pulse(0.4);
+    A.play('spark', 0.3 * MIX.spark, 0.9 + Math.random() * 0.4); A.bell(Math.min(8, w.n + 2), ROOT[1], 0.06); pulse(0.4);
   }
   countWords();
 }
@@ -431,9 +453,9 @@ function begin() {
   const b = $('begin');
   b.classList.add('dark'); // the pairing card dissolves first, the room sits in the dark a beat…
   sunrise(false);
-  setBg({ hue: [255, 122, 26], fx: 0.5, fy: 0.5, mode: 'drift', pull: 0, speed: 0.3, amt: 0.15 });
+  setBg({ hue: SCENES[0].bg?.hue || [255, 122, 26], fx: 0.5, fy: 0.5, mode: 'drift', pull: 0, speed: 0.3, amt: 0.15, staff: 0 });
   setTimeout(() => b.classList.add('gone'), 700);
-  setTimeout(() => { A.play('awaken', 0.5); pulse(1.6); sunrise(); render(i, s, 1); }, i === 0 && s === 0 ? 2300 : 900); // …then the light opens on the title
+  setTimeout(() => { A.play('awaken', 0.5 * MIX.awaken); pulse(1.6); sunrise(); render(i, s, 1); }, i === 0 && s === 0 ? 2300 : 900); // …then the light opens on the title
   sync();
 }
 

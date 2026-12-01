@@ -30,7 +30,11 @@ export async function loadProject() {
   const ref = q.get('p'), token = q.get('t'), w = q.get('w');
   let row = null, error = null;
   try {
-    if (w) {
+    const local = q.get('local'); // development only: a world from a local <name>-content.json, never on the live site
+    if (local && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /^[a-z0-9-]+$/.test(local)) {
+      const c = await (await fetch(`${local}-content.json`, { cache: 'no-store' })).json();
+      row = { id: 'local-' + local, title: c.title || local, author: c.author || '', content: c };
+    } else if (w) {
       ({ data: row, error } = await sb().from('projects').select('*').eq('slug', w).maybeSingle());
     } else if (token) {
       ({ data: row, error } = await sb().rpc('project_by_token', { p_token: token }).maybeSingle());
@@ -51,5 +55,5 @@ export async function loadProject() {
   const brand = c.brand || row.title.toUpperCase();
   const bm = document.querySelector('.brandmark'); if (bm) bm.textContent = brand;
   const sub = document.querySelector('.setup .sub'); if (sub) sub.textContent = [row.title, row.author].filter(Boolean).join(' · ');
-  return { id: row.id, title: row.title, author: row.author, brand, parts: c.parts || {}, budgets: c.budgets || {}, theme: c.theme || null, scenes };
+  return { id: row.id, title: row.title, author: row.author, brand, parts: c.parts || {}, budgets: c.budgets || {}, theme: c.theme || null, bell: c.bell || null, samples: c.samples || null, mix: c.mix || null, scenes };
 }

@@ -1,0 +1,198 @@
+/* "maestro": a concert hall. Velvet night, brass light, opera-programme type (Bodoni Moda + Manrope),
+   a staff of five light strings in the background (bg.js) that vibrates on each click like a baton stroke.
+   The six components are six desks of an orchestra, each with its own colour (--c1 … --c6).
+   Loaded only for a world whose content says theme: 'maestro' (player.js). */
+/* fonts are served with the site (OFL, fontsource variable files): a venue's weak internet never changes the look */
+@font-face { font-family: 'Bodoni Moda'; font-style: normal; font-weight: 400 900; font-display: block; src: url(fonts/bodoni-moda-latin-opsz-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Bodoni Moda'; font-style: italic; font-weight: 400 900; font-display: block; src: url(fonts/bodoni-moda-latin-opsz-italic.woff2) format('woff2'); }
+@font-face { font-family: 'Manrope'; font-style: normal; font-weight: 200 800; font-display: block; src: url(fonts/manrope-latin-wght-normal.woff2) format('woff2'); }
+
+body[data-theme='maestro'], body[data-theme='maestro'][data-part] {
+  --night: #0b0807;
+  --fg: #f4ecdd;
+  --fg-dim: rgba(244, 236, 221, 0.66);
+  --fg-faint: rgba(244, 236, 221, 0.3);
+  --line: rgba(232, 190, 110, 0.26);
+  --acc: #d9a441;
+  --acc2: #f3d488;
+  --serif: 'Bodoni Moda', 'Didot', 'Bodoni 72', 'Times New Roman', serif;
+  --mono: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  --gold: linear-gradient(180deg, #fff1c8 0%, #f3d488 38%, #d9a441 70%, #9c6a22 100%);
+  --c1: #ef8a6f; --c2: #e9c15a; --c3: #8fd18a; --c4: #6cc4e0; --c5: #a896ff; --c6: #f2a3c4;
+}
+body[data-theme='maestro'] .mono { font-weight: 600; font-size: 18px; letter-spacing: 0.32em; }
+body[data-theme='maestro'] #vig { background: radial-gradient(ellipse at 50% 46%, transparent 42%, rgba(4, 2, 2, 0.78) 100%); }
+body[data-theme='maestro'] #grain { opacity: 0.06; }
+/* a soft stage light from above, like a hall before the concert */
+body[data-theme='maestro'] #stage::before { content: ''; position: absolute; left: 360px; right: 360px; top: -260px; height: 900px; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 214, 150, 0.08), transparent 70%); }
+
+/* --------------------------------------------------------------- shared type */
+body[data-theme='maestro'] .scene { font-weight: 400; }
+body[data-theme='maestro'] .quote { font-weight: 400; font-size: 76px; line-height: 1.16; letter-spacing: -0.005em; }
+body[data-theme='maestro'] .quote em { color: var(--acc2); }
+body[data-theme='maestro'] .quote.def { font-size: 64px; line-height: 1.22; top: 46%; }
+body[data-theme='maestro'] .attrib { font-size: 24px; bottom: 74px; }
+body[data-theme='maestro'] .kicker b { color: var(--acc2); font-weight: 700; }
+body[data-theme='maestro'] .kicker { top: 96px; }
+.m-k { position: absolute; left: 0; right: 0; text-align: center; }
+.m-k::before, .m-k::after { content: ''; display: inline-block; width: 70px; height: 1px; background: var(--acc); vertical-align: middle; margin: 0 26px; opacity: 0.7; }
+/* the quote marks of the hall: big italic Bodoni guillemets in gold */
+.m-mark { position: absolute; left: 0; right: 0; text-align: center; font-family: var(--serif); font-style: italic; font-size: 200px; line-height: 1; color: var(--cc, var(--acc)); opacity: 0.5; }
+
+/* --------------------------------------------------------------- title */
+.m-title { position: absolute; left: 0; right: 0; top: 300px; text-align: center; font-family: var(--serif); font-weight: 700; font-size: 220px; line-height: 1; letter-spacing: 0.1em; padding-left: 0.1em; font-variation-settings: 'opsz' 40;
+  background: var(--gold); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 6px 40px rgba(217, 164, 65, 0.28)); }
+.m-sub { position: absolute; left: 0; right: 0; top: 580px; text-align: center; font-family: var(--serif); font-style: italic; font-size: 62px; color: var(--fg); }
+.m-auth { position: absolute; left: 0; right: 0; bottom: 120px; text-align: center; }
+.m-auth b { color: var(--acc2); font-weight: 700; }
+.m-baton { position: absolute; inset: 0; width: 1920px; height: 1080px; pointer-events: none; overflow: visible; }
+.m-baton .draw { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2.6s cubic-bezier(0.45, 0, 0.2, 1) 0.5s; }
+.m-baton .draw.in, .in .m-baton .draw, [data-s].in.draw { stroke-dashoffset: 0; }
+.m-baton .tip { opacity: 0; transition: opacity 0.6s 2.8s; } .in .tip, .tip.in { opacity: 1; }
+
+/* --------------------------------------------------------------- bio */
+.m-bio-name { position: absolute; left: 150px; top: 300px; font-family: var(--serif); font-size: 128px; line-height: 0.95; font-weight: 500; }
+.m-bio-name i { display: block; font-style: italic; font-weight: 400; color: var(--acc2); }
+.m-bio-roles { position: absolute; left: 154px; top: 600px; width: 620px; font-size: 34px; line-height: 1.45; font-style: italic; color: var(--fg-dim); }
+.m-bio-col { position: absolute; top: 250px; width: 480px; }
+.m-bio-col h5 { font-family: var(--mono); font-weight: 700; font-size: 17px; letter-spacing: 0.34em; text-transform: uppercase; color: var(--acc2); margin: 0 0 26px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.m-bio-col li { list-style: none; font-size: 31px; line-height: 1.28; margin: 0 0 22px; }
+.m-bio-col li small { display: block; font-family: var(--mono); font-size: 16px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg-dim); margin-top: 5px; }
+.m-bio-col ul { margin: 0; padding: 0; }
+
+/* --------------------------------------------------------------- overture */
+.m-over { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-family: var(--serif); font-style: italic; font-size: 190px; line-height: 1; color: var(--fg); }
+.m-over-k { top: 270px; }
+.m-notes { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+.m-notes g { fill: var(--acc2); }
+.m-notes .n { animation: m-float 7s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.m-notes .n:nth-child(2) { animation-delay: -2.2s; } .m-notes .n:nth-child(3) { animation-delay: -4.4s; } .m-notes .n:nth-child(4) { animation-delay: -1.1s; }
+@keyframes m-float { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-22px) rotate(4deg); } }
+
+/* --------------------------------------------------------------- live vote */
+body[data-theme='maestro'] .mot-q { font-size: 84px; font-weight: 500; top: 180px; }
+body[data-theme='maestro'] .mot-q em { font-style: italic; }
+body[data-theme='maestro'] .mot-qr { background: rgba(14, 10, 8, 0.62); border-color: var(--line); }
+body[data-theme='maestro'] .mot-qr .qr { background: #f4ecdd; }
+body[data-theme='maestro'] .cw { font-family: var(--serif); font-weight: 500; }
+body[data-theme='maestro'] .cw:nth-child(6n + 1) { color: var(--c1); } body[data-theme='maestro'] .cw:nth-child(6n + 2) { color: var(--c2); }
+body[data-theme='maestro'] .cw:nth-child(6n + 3) { color: var(--c3); } body[data-theme='maestro'] .cw:nth-child(6n + 4) { color: var(--c4); }
+body[data-theme='maestro'] .cw:nth-child(6n + 5) { color: var(--c5); } body[data-theme='maestro'] .cw:nth-child(6n + 6) { color: var(--c6); }
+body[data-theme='maestro'] .cw.top { color: var(--acc2); }
+.m-styles { position: absolute; left: 140px; top: 520px; width: 1100px; display: flex; flex-wrap: wrap; gap: 16px 18px; transition: opacity 0.8s; }
+.m-styles span { font-family: var(--mono); font-weight: 600; font-size: 19px; letter-spacing: 0.22em; text-transform: uppercase; padding: 14px 24px; border: 1px solid var(--line); border-radius: 40px; color: var(--fg-dim); }
+.m-styles.gone { opacity: 0; }
+
+/* --------------------------------------------------------------- leader / suiveurs */
+.m-fig { position: absolute; top: 230px; width: 600px; height: 600px; }
+.m-fig svg { width: 100%; height: 100%; overflow: visible; }
+.m-fig svg :is(circle, path), .m-team .p :is(circle, path) { fill: var(--night); }
+.m-fig svg circle[r='6'] { fill: #fff1c8; }
+.m-fig .lab { position: absolute; left: 0; right: 0; bottom: -110px; text-align: center; font-family: var(--serif); font-size: 70px; font-weight: 500; }
+.m-fig .lab small { display: block; font-family: var(--mono); font-size: 16px; font-weight: 600; letter-spacing: 0.32em; text-transform: uppercase; color: var(--fg-dim); margin-bottom: 8px; }
+.m-vs { position: absolute; left: 0; right: 0; top: 470px; text-align: center; font-family: var(--serif); font-style: italic; font-size: 64px; color: var(--acc); }
+
+/* --------------------------------------------------------------- four frames (Bolman & Deal) */
+.m-frames { position: absolute; left: 150px; right: 150px; top: 196px; display: grid; grid-template-columns: 1fr 1fr; gap: 34px 40px; }
+.m-frame { position: relative; padding: 34px 40px 36px 150px; min-height: 300px; border: 1px solid var(--line); border-radius: 26px; background: linear-gradient(160deg, rgba(255, 220, 160, 0.06), rgba(255, 220, 160, 0.01)); transition: border-color 0.8s, background 0.8s, opacity 0.8s; }
+.m-frame .no { position: absolute; left: 38px; top: 26px; font-family: var(--serif); font-size: 80px; font-weight: 500; line-height: 1; color: var(--fc); opacity: 0.9; }
+.m-frame .role { font-family: var(--mono); font-weight: 700; font-size: 16px; letter-spacing: 0.32em; text-transform: uppercase; color: var(--fc); }
+.m-frame h4 { margin: 10px 0 14px; font-family: var(--serif); font-weight: 500; font-size: 50px; line-height: 1.05; }
+.m-frame p { margin: 0; font-size: 25px; line-height: 1.42; color: var(--fg-dim); font-family: var(--serif); }
+.m-frames.focus .m-frame { opacity: 0.4; }
+.m-frames.focus .m-frame.lit { opacity: 1; border-color: var(--fc); background: linear-gradient(160deg, color-mix(in srgb, var(--fc) 16%, transparent), rgba(255, 220, 160, 0.01)); }
+.m-ref { position: absolute; left: 0; right: 0; bottom: 34px; text-align: center; font-size: 22px; font-style: italic; color: var(--fg-faint); }
+
+/* --------------------------------------------------------------- the orchestra: six components */
+.m-orch { position: absolute; inset: 0; }
+.m-orch svg.rows { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+.m-orch .rows path { fill: none; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 2 10; stroke-linecap: round; }
+.m-seat { position: absolute; width: 0; height: 0; }
+.m-seat .dot { position: absolute; left: -64px; top: -64px; width: 128px; height: 128px; border-radius: 50%; border: 1.5px solid var(--sc); display: grid; place-items: center; font-family: var(--serif); font-size: 58px; font-weight: 500; color: var(--sc);
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--sc) 22%, transparent), transparent 70%); box-shadow: 0 0 60px color-mix(in srgb, var(--sc) 30%, transparent); }
+.m-seat .name { position: absolute; left: -170px; width: 340px; text-align: center; top: 82px; font-family: var(--serif); font-size: 38px; line-height: 1.1; }
+.m-seat.up .name { top: auto; bottom: 82px; }
+.m-podium { position: absolute; left: 710px; top: 770px; width: 500px; text-align: center; }
+.m-podium .m { font-family: var(--serif); font-weight: 600; font-size: 34px; letter-spacing: 0.3em; padding-left: 0.3em; background: var(--gold); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.m-podium .bar { width: 120px; height: 2px; margin: 14px auto 0; background: var(--gold); }
+.m-podium .mono { font-size: 13px; margin-top: 12px; letter-spacing: 0.3em; }
+.m-beam { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.4s var(--out); }
+.m-beam.in { stroke-dashoffset: 0; }
+
+/* --------------------------------------------------------------- a component's chapter */
+.m-wrap { position: absolute; inset: 0; }
+.m-mini { position: absolute; left: 0; right: 0; top: 92px; display: flex; justify-content: center; align-items: flex-end; gap: 22px; }
+.m-mini i { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--fg-faint); }
+.m-mini i:nth-child(1), .m-mini i:nth-child(6) { margin-bottom: 0; } .m-mini i:nth-child(2), .m-mini i:nth-child(5) { margin-bottom: 14px; } .m-mini i:nth-child(3), .m-mini i:nth-child(4) { margin-bottom: 22px; }
+.m-mini i.cur { background: var(--cc); border-color: var(--cc); box-shadow: 0 0 22px var(--cc); transform: scale(1.4); }
+.m-mini i.done { background: var(--fg-faint); }
+.m-cn { position: absolute; left: 0; right: 0; top: 210px; text-align: center; font-family: var(--serif); font-size: 260px; font-weight: 500; line-height: 1; font-variant-numeric: lining-nums;
+  background: linear-gradient(180deg, #fff6e6 0%, var(--cc) 62%, color-mix(in srgb, var(--cc) 55%, #000) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 8px 50px color-mix(in srgb, var(--cc) 30%, transparent)); }
+.m-ct { position: absolute; left: 140px; right: 140px; top: 560px; text-align: center; font-family: var(--serif); font-size: 124px; font-weight: 500; line-height: 1.04; }
+.m-ck { top: 500px; color: var(--cc); }
+.m-wrap .quote .hl.lit, .m-wrap .quote .acc.lit .w > span { color: var(--cc) !important; }
+.m-soon { position: absolute; left: 0; right: 0; top: 760px; text-align: center; font-size: 34px; font-style: italic; color: var(--fg-dim); }
+
+/* souviens-toi */
+.m-rem-k { position: absolute; left: 230px; top: 170px; font-family: var(--serif); font-style: italic; font-size: 92px; color: var(--cc); }
+.m-rem { position: absolute; left: 230px; right: 200px; top: 360px; margin: 0; padding: 0; list-style: none; }
+.m-rem li { display: grid; grid-template-columns: 110px 1fr; align-items: baseline; margin-bottom: 52px; font-family: var(--serif); font-size: 52px; line-height: 1.18; }
+.m-rem li b { font-family: var(--serif); font-weight: 500; font-size: 64px; color: var(--cc); }
+.m-rem.focus li { opacity: 0.35; transition: opacity 0.8s; } .m-rem.focus li.lit { opacity: 1; }
+
+/* objects (activity) */
+.m-tag { position: absolute; left: 0; right: 0; top: 96px; text-align: center; }
+.m-tag b { color: var(--cc, var(--acc2)); font-weight: 700; }
+.m-title2 { position: absolute; left: 0; right: 0; top: 160px; text-align: center; font-family: var(--serif); font-size: 96px; font-weight: 500; }
+.m-objs { position: absolute; left: 150px; right: 150px; top: 380px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; }
+.m-obj { text-align: center; }
+.m-obj svg { width: 300px; height: 300px; overflow: visible; }
+.m-obj svg * { fill: none; stroke: var(--fg); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.m-obj svg .ac { stroke: var(--cc, var(--acc)); }
+.m-obj .lab { margin-top: 18px; font-family: var(--serif); font-size: 46px; }
+.m-ask { position: absolute; left: 0; right: 0; top: 900px; text-align: center; font-size: 40px; font-style: italic; color: var(--fg-dim); }
+
+/* team: three people come together */
+.m-team { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+.m-team .p { transition: transform 1.6s var(--out); transform-box: view-box; }
+.m-team.lit .p1 { transform: translate(250px, 0); } .m-team.lit .p3 { transform: translate(-250px, 0); }
+.m-team .p * { fill: none; stroke: var(--fg); stroke-width: 3.2; stroke-linecap: round; }
+.m-team .link { stroke: var(--cc); stroke-width: 2; fill: none; opacity: 0; transition: opacity 1s 1.2s; }
+.m-team.lit .link { opacity: 0.9; }
+.m-team .halo { fill: none; stroke: var(--cc); stroke-width: 1.5; opacity: 0; transition: opacity 1.2s 1.4s; stroke-dasharray: 3 9; }
+.m-team.lit .halo { opacity: 0.8; }
+.m-cap { position: absolute; left: 0; right: 0; top: 820px; text-align: center; font-family: var(--serif); font-size: 72px; font-weight: 500; }
+.m-cap2 { position: absolute; left: 0; right: 0; top: 925px; text-align: center; font-size: 36px; font-style: italic; color: var(--fg-dim); }
+
+/* questions */
+.m-qa { position: absolute; left: 0; right: 0; top: 360px; text-align: center; font-family: var(--serif); font-size: 150px; font-weight: 500; line-height: 1.02; }
+.m-qa i { display: block; font-size: 120px; color: var(--acc2); font-weight: 400; }
+body[data-theme='maestro'] .ring { border-color: rgba(232, 190, 110, 0.22); }
+
+/* the presenter's tools on the night */
+body[data-theme='maestro'] .fsgo { background: linear-gradient(140deg, #f3d488, #b98232); color: #1a1006; }
+
+/* finale: the six desks wait in the dark, then all play together */
+.m-ens .m-seat .dot { width: 96px; height: 96px; left: -48px; top: -48px; font-size: 40px; opacity: 0.35; filter: saturate(0.3); transition: opacity 0.9s, filter 0.9s, transform 1.2s var(--out), box-shadow 1.2s; }
+.m-ens.lit .m-seat .dot { opacity: 1; filter: none; transform: scale(1.12); box-shadow: 0 0 90px color-mix(in srgb, var(--sc) 55%, transparent); }
+.m-ens.lit .m-seat:nth-child(2) .dot { transition-delay: 0.08s; } .m-ens.lit .m-seat:nth-child(3) .dot { transition-delay: 0.16s; }
+.m-ens.lit .m-seat:nth-child(4) .dot { transition-delay: 0.24s; } .m-ens.lit .m-seat:nth-child(5) .dot { transition-delay: 0.32s; } .m-ens.lit .m-seat:nth-child(6) .dot { transition-delay: 0.4s; }
+.m-fin { position: absolute; left: 0; right: 0; top: 730px; text-align: center; font-family: var(--serif); font-size: 104px; font-weight: 500; }
+.m-fin em { font-style: italic; font-weight: 400; color: var(--acc2); }
+
+/* context words in a focused quote stay readable on a projector */
+body[data-theme='maestro'] .words.focus .w > span { color: rgba(244, 236, 221, 0.44); }
+body[data-theme='maestro'] .words.focus .lit .w > span, body[data-theme='maestro'] .words.focus .w.lit > span { color: var(--fg); }
+
+/* engraved illustrations (gold on transparent): leader & followers, the conductor on the podium */
+.m-ill { position: absolute; }
+.m-ill img { display: block; width: 100%; height: auto; -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%); mask-image: linear-gradient(180deg, #000 72%, transparent 100%); filter: drop-shadow(0 0 40px rgba(217, 164, 65, 0.12)); }
+.m-ill .lab { position: absolute; left: 0; right: 0; bottom: -96px; text-align: center; font-family: var(--serif); font-size: 66px; font-weight: 500; }
+.m-ill .lab small { display: block; font-family: var(--mono); font-size: 16px; font-weight: 600; letter-spacing: 0.32em; text-transform: uppercase; color: var(--fg-dim); margin-bottom: 8px; }
+.m-ill-mus { left: 60px; top: 305px; width: 960px; }
+.m-ill-con { left: 1150px; top: 150px; width: 610px; } /* same head size as the musicians (~95 px): standing, he is taller, not bigger */
+.m-ill-con .lab { bottom: -298px; left: 120px; right: -120px; }
+.m-podium img { width: 300px; margin: 0 auto; display: block; -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent 100%); mask-image: linear-gradient(180deg, #000 60%, transparent 100%); }
+.m-ens-con { position: absolute; left: 765px; top: 300px; width: 390px; }
+.m-ens-con img { width: 100%; display: block; -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%); mask-image: linear-gradient(180deg, #000 55%, transparent 100%); }
