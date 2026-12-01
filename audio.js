@@ -22,11 +22,11 @@ export async function unlock() {
 // a world can bring its own recorded sounds (audio/<pack>/<name>.mp3), fetched as soon as the world is known
 let pack = '';
 const extra = [];
-export function addSamples(p, names) {
+export function addSamples(p, names, v = '') { // v: the pack's version, so a re-recorded sound is never served from cache
   pack = p;
   for (const n of names) {
     const key = `${p}/${n}`;
-    extra.push(fetch(`audio/${key}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : null)).then(async (b) => {
+    extra.push(fetch(`audio/${key}.mp3${v ? `?v=${encodeURIComponent(v)}` : ''}`).then((r) => (r.ok ? r.arrayBuffer() : null)).then(async (b) => {
       if (!b) return; raw[key] = b;
       if (ctx) { try { buf[key] = await ctx.decodeAudioData(b.slice(0)); } catch { /* skip */ } } // world loaded after unlock
     }).catch(() => null));
