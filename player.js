@@ -1,11 +1,11 @@
 // Presentation engine: one click = one point. Driven by the paired phone (net.js, peer-to-peer over the internet),
 // a presenter remote (PageDown/PageUp/arrows/B), a mouse (left = next, right = previous, wheel) or the
 // keyboard. The system cursor is never shown; a discreet custom one appears only when useful.
-import { loadProject } from './project.js?v=202612021357';
+import { loadProject } from './project.js?v=202612021425';
 // the world comes from the database (see project.js); everything below is the same engine
 const PROJECT = await loadProject();
 const SCENES = PROJECT.scenes;
-import { setBg, pulse, setTheme, dawn } from './bg.js?v=202612021357';
+import { setBg, pulse, setTheme, dawn } from './bg.js?v=202612021425';
 // a world can bring its own colours (content.theme): the CSS and the light both follow
 if (PROJECT.theme) { document.body.dataset.theme = PROJECT.theme; setTheme(PROJECT.theme); }
 { const f = new URLSearchParams(location.search).get('font') || PROJECT.font; if (f && /^[a-z]$/.test(f)) document.body.dataset.font = f; } // a world's type direction (?font= previews another)
@@ -24,11 +24,11 @@ function cueLight(c) {
 }
 // themes other than flame bring their own stylesheet (fonts included), loaded only for that world
 if (PROJECT.theme && PROJECT.theme !== 'flame' && /^[a-z0-9-]+$/.test(PROJECT.theme)) {
-  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `theme-${PROJECT.theme}.css?v=202612021357`; document.head.append(l);
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `theme-${PROJECT.theme}.css?v=202612021425`; document.head.append(l);
 }
-import * as A from './audio.js?v=202612021357';
-import { host, randCode, cleanRoom } from './net.js?v=202612021357';
-import { CAST_NS } from './cast-config.js?v=202612021357';
+import * as A from './audio.js?v=202612021425';
+import { host, randCode, cleanRoom } from './net.js?v=202612021425';
+import { CAST_NS } from './cast-config.js?v=202612021425';
 
 const $ = (id) => document.getElementById(id);
 const stage = $('stage'), prog = $('prog'), black = $('black'), toast = $('toast'), spotEl = $('spot');
@@ -104,7 +104,7 @@ function render(i, s, dir = 1) {
     return sync();
   }
   if (cur) {
-    const old = cur; SCENES[old.i].onExit?.(old.st);
+    const old = cur; SCENES[old.i].onExit?.(old.st); (old.st.auto || []).forEach(clearTimeout);
     old.el.classList.remove('on'); old.el.classList.add('out'); setTimeout(() => old.el.remove(), 900);
   }
   const el = document.createElement('section'); el.className = 'scene'; el.innerHTML = sc.html;
@@ -121,11 +121,25 @@ function render(i, s, dir = 1) {
   if (sc.live) mountCloud(el);
   requestAnimationFrame(() => requestAnimationFrame(() => {
     el.classList.add('on');
-    setTimeout(() => { apply(el, s, dir > 0); sc.onStep?.(s, el, cur.st); if (sc.live) layoutCloud(); }, 260);
+    setTimeout(() => { apply(el, s, dir > 0); sc.onStep?.(s, el, cur.st); if (sc.live) layoutCloud(); autoPlay(sc, el, dir); }, 260);
   }));
   sync();
 }
 
+// a scene can unfold by itself after its one click (sc.autoSteps): its points appear in turn, the next click
+// moves on to the next scene. Coming back to it shows it complete at once.
+function autoPlay(sc, el, dir) {
+  if (!sc.autoSteps || !cur || cur.el !== el) return;
+  if (dir <= 0) return apply(el, sc.autoSteps, false);
+  const st = cur.st; st.auto = [];
+  for (let k = 1; k <= sc.autoSteps; k++) {
+    st.auto.push(setTimeout(() => {
+      if (!cur || cur.el !== el) return;
+      apply(el, k, true); pulse(0.22);
+      if (k < sc.autoSteps || !sc.autoEndQuiet) A.bell(k, ROOT[sc.part], 0.035);
+    }, (sc.autoDelay ?? 900) + (k - 1) * (sc.autoGap ?? 1200)));
+  }
+}
 function next() {
   if (step < SCENES[idx].steps - 1) render(idx, step + 1, 1);
   else if (idx < SCENES.length - 1) render(idx + 1, 0, 1);

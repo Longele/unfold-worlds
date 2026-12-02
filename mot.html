@@ -26,6 +26,8 @@ button:disabled { opacity: .4; }
 /* a choice poll: one big button per answer, one answer per person */
 #choices { display: none; flex-direction: column; gap: 12px; width: min(100%, 380px); margin: 0 auto; }
 .poll #choices { display: flex; } .poll #f { display: none; }
+/* nothing to answer until the screen has said what the question is (text field or choices) */
+.wait #f, .wait #choices { display: none !important; } .wait h1 { min-height: 1.1em; }
 #choices button { margin: 0; width: 100%; padding: 18px 20px; font: 400 15px 'JetBrains Mono', monospace; letter-spacing: .16em; text-transform: uppercase;
   background: rgba(236,230,218,.06); color: #ece6da; border: 1px solid rgba(236,230,218,.22); transition: background .25s, border-color .25s, color .25s, opacity .25s; }
 #choices button:active { background: rgba(255,195,90,.18); }
@@ -34,10 +36,10 @@ button:disabled { opacity: .4; }
 .flyer { position: fixed; left: 50%; top: 45%; transform: translate(-50%, -50%); font-size: 44px; font-weight: 300; color: #ffc35a; pointer-events: none; transition: transform 1.1s cubic-bezier(.6,0,.2,1), opacity 1.1s; }
 </style>
 </head>
-<body>
+<body class="wait">
 <main>
   <div class="mono">Unfold Worlds · en direct</div>
-  <h1>Pour vous, le leadership, c’est… <em>en un mot&nbsp;?</em></h1>
+  <h1></h1>
   <div id="choices"></div>
   <form id="f"><input id="w" maxlength="22" autocomplete="off" autocapitalize="off" placeholder="…" enterkeyhint="send"><br><button id="b" disabled>ENVOYER</button></form>
   <div class="mono" id="msg">connexion à l’écran…</div>
@@ -84,7 +86,8 @@ function send(v) {
 function onMessage(m) {
   if (m.t === 'vote') {
     if (m.sid && m.sid !== sid) { sid = m.sid; let was = false; try { was = localStorage.getItem(doneKey()) === 'done'; } catch {} done = was; if (!was) { w.disabled = false; document.body.classList.remove('sent'); } }
-    if (m.q) document.querySelector('h1').textContent = m.q; setChoices(m.choices); setOpen(m.open);
+    if (m.q) document.querySelector('h1').textContent = m.q; setChoices(m.choices); document.body.classList.remove('wait'); setOpen(m.open);
+    try { localStorage.setItem('uw-q-' + room, JSON.stringify({ q: m.q, choices: m.choices || null })); } catch {}
   }
   if (m.t === 'word') {
     if (m.ok) {
@@ -109,6 +112,8 @@ f.onsubmit = (e) => {
   navigator.vibrate && navigator.vibrate(20);
   w.value = '';
 };
+// a phone that already saw this room's question shows it at once (the live link confirms it a moment later)
+try { const k = JSON.parse(localStorage.getItem('uw-q-' + room) || 'null'); if (k?.q) { document.querySelector('h1').textContent = k.q; setChoices(k.choices); document.body.classList.remove('wait'); lock(true); } } catch {}
 if (room.length !== 4) msg.textContent = 'lien incomplet, scannez le QR affiché à l’écran';
 else {
   try {

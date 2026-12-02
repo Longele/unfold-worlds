@@ -358,3 +358,6 @@ body[data-theme='maestro'] .quote .hl.acc.lit .w > span { color: #fffaf0 !import
 /* the goal's words fit inside their circle */
 .m-stage svg text { font-size: 12.5px !important; letter-spacing: 0.02em !important; }
 .m-stage svg text.s { font-size: 11px !important; }
+
+/* each word rises out of a small mask: give it room so italic overhangs (the "?" of "es-tu ?") are never cut */
+body[data-theme='maestro'] .words .w { padding: 0.06em 0.12em 0.14em 0; margin: -0.06em -0.12em -0.14em 0; }
