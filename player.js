@@ -1,11 +1,11 @@
 // Presentation engine: one click = one point. Driven by the paired phone (net.js, peer-to-peer over the internet),
 // a presenter remote (PageDown/PageUp/arrows/B), a mouse (left = next, right = previous, wheel) or the
 // keyboard. The system cursor is never shown; a discreet custom one appears only when useful.
-import { loadProject } from './project.js?v=202612021425';
+import { loadProject } from './project.js?v=202612021501';
 // the world comes from the database (see project.js); everything below is the same engine
 const PROJECT = await loadProject();
 const SCENES = PROJECT.scenes;
-import { setBg, pulse, setTheme, dawn } from './bg.js?v=202612021425';
+import { setBg, pulse, setTheme, dawn } from './bg.js?v=202612021501';
 // a world can bring its own colours (content.theme): the CSS and the light both follow
 if (PROJECT.theme) { document.body.dataset.theme = PROJECT.theme; setTheme(PROJECT.theme); }
 { const f = new URLSearchParams(location.search).get('font') || PROJECT.font; if (f && /^[a-z]$/.test(f)) document.body.dataset.font = f; } // a world's type direction (?font= previews another)
@@ -24,11 +24,11 @@ function cueLight(c) {
 }
 // themes other than flame bring their own stylesheet (fonts included), loaded only for that world
 if (PROJECT.theme && PROJECT.theme !== 'flame' && /^[a-z0-9-]+$/.test(PROJECT.theme)) {
-  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `theme-${PROJECT.theme}.css?v=202612021425`; document.head.append(l);
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `theme-${PROJECT.theme}.css?v=202612021501`; document.head.append(l);
 }
-import * as A from './audio.js?v=202612021425';
-import { host, randCode, cleanRoom } from './net.js?v=202612021425';
-import { CAST_NS } from './cast-config.js?v=202612021425';
+import * as A from './audio.js?v=202612021501';
+import { host, randCode, cleanRoom } from './net.js?v=202612021501';
+import { CAST_NS } from './cast-config.js?v=202612021501';
 
 const $ = (id) => document.getElementById(id);
 const stage = $('stage'), prog = $('prog'), black = $('black'), toast = $('toast'), spotEl = $('spot');
@@ -135,8 +135,7 @@ function autoPlay(sc, el, dir) {
   for (let k = 1; k <= sc.autoSteps; k++) {
     st.auto.push(setTimeout(() => {
       if (!cur || cur.el !== el) return;
-      apply(el, k, true); pulse(0.22);
-      if (k < sc.autoSteps || !sc.autoEndQuiet) A.bell(k, ROOT[sc.part], 0.035);
+      apply(el, k, true); pulse(0.22); // silent on purpose: the speaker is talking while the words mark themselves
     }, (sc.autoDelay ?? 900) + (k - 1) * (sc.autoGap ?? 1200)));
   }
 }
