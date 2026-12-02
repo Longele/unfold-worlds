@@ -361,3 +361,42 @@ body[data-theme='maestro'] .quote .hl.acc.lit .w > span { color: #fffaf0 !import
 
 /* each word rises out of a small mask: give it room so italic overhangs (the "?" of "es-tu ?") are never cut */
 body[data-theme='maestro'] .words .w { padding: 0.06em 0.12em 0.14em 0; margin: -0.06em -0.12em -0.14em 0; }
+
+/* ================================================================ styles de leadership, redrawn faithfully (v2) */
+.m-h9 { position: absolute; left: 0; right: 0; top: 74px; text-align: center; font-family: var(--disp); font-size: 54px; font-weight: 600; letter-spacing: 0.02em; }
+.m-g9 { position: absolute; left: 250px; width: 1210px; top: 176px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.m-c9 { position: relative; height: 236px; border-radius: 22px; border: 1px solid var(--line); background: rgba(108, 196, 224, 0.06); }
+.m-c9 .nm { position: absolute; left: 24px; top: 20px; font-family: var(--mono); font-weight: 800; font-size: 24px; letter-spacing: 0.14em; text-transform: uppercase; }
+.m-c9 svg { position: absolute; left: 14px; top: 64px; width: 216px; height: 141px; overflow: visible; }
+.m-c9 svg .ln { fill: none; stroke: rgba(244, 236, 221, 0.62); stroke-width: 2.4; stroke-linecap: round; }
+.m-c9 svg .ln.dash { stroke-dasharray: 5 6; }
+.m-c9 svg .ah { fill: rgba(244, 236, 221, 0.8); stroke: none; }
+.m-c9 svg .ld { fill: #f4ecdd; stroke: var(--cc); stroke-width: 2.6; }
+.m-c9 svg .mb { fill: #2f5260; stroke: rgba(244, 236, 221, 0.85); stroke-width: 1.6; }
+.m-c9 svg text { font-family: 'Manrope', sans-serif; font-weight: 800; text-anchor: middle; }
+.m-c9 svg .tl { font-size: 14px; fill: #20343c; } .m-c9 svg .tm { font-size: 14px; font-style: italic; fill: #f4ecdd; }
+/* the score table: two columns (efficacité, engagement), three rows (temps / équipe, productivité / responsabilité, totals) */
+.m-c9 .st, .m-key9 .g { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+.m-c9 .st { position: absolute; right: 22px; top: 58px; width: 116px; }
+.m-c9 .st b { height: 46px; display: grid; place-items: center; font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 28px; border-radius: 4px; }
+.m-c9 .st .a3, .m-c9 .st .b3 { height: 52px; font-size: 32px; }
+.a1 { background: #f8e2a0; color: #3a2a06; } .a2 { background: #f2c14e; color: #3a2a06; } .a3 { background: #ef8a2b; color: #2a1404; }
+.b1 { background: #b8e2e6; color: #10343a; } .b2 { background: #66b5bf; color: #0b2c31; } .b3 { background: #1d6b77; color: #f4ecdd; }
+/* the scoring legend */
+.m-key9 { position: absolute; left: 1500px; top: 176px; width: 330px; }
+.m-key9 .t { font-family: var(--mono); font-weight: 800; font-size: 18px; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 14px; }
+.m-key9 .g span { padding: 14px 8px; text-align: center; font-weight: 700; font-size: 21px; border-radius: 4px; }
+.m-key9 .g .h { background: none; color: var(--fg-dim); font-size: 19px; padding: 0 4px 6px; }
+.m-key9 .g .a3, .m-key9 .g .b3 { font-size: 26px; font-weight: 800; }
+/* the axes */
+.m-axes9 { position: absolute; inset: 0; pointer-events: none; }
+.m-axes9 .ay { position: absolute; left: 206px; top: 176px; height: 740px; border-right: 2px solid var(--fg-faint); }
+.m-axes9 .ay span { position: absolute; left: -46px; top: 50%; transform: translate(-50%, -50%) rotate(-90deg); white-space: nowrap; font-family: var(--mono); font-weight: 800; font-size: 22px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--cc); }
+.m-axes9 .ax { position: absolute; left: 250px; width: 1210px; top: 942px; border-top: 2px solid var(--fg-faint); }
+.m-axes9 .ax span { position: absolute; left: 0; right: 0; top: 14px; text-align: center; font-family: var(--mono); font-weight: 800; font-size: 22px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--cc); }
+.m-axes9 i { font-style: normal; font-weight: 600; font-size: 0.8em; letter-spacing: 0.12em; text-transform: none; }
+.m-axes9 em { position: absolute; font-style: normal; font-family: var(--mono); font-weight: 700; font-size: 16px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--fg-dim); }
+.m-axes9 .ay em { right: 14px; top: 0; } .m-axes9 .ay em.lo { top: auto; bottom: 0; }
+.m-axes9 .ax em { left: 0; top: 14px; } .m-axes9 .ax em.hi { left: auto; right: 0; }
+.m-axes9 .ay::before { content: ''; position: absolute; right: -9px; top: -22px; border: 8px solid transparent; border-bottom: 16px solid var(--fg-faint); border-top: 0; }
+.m-axes9 .ax::after { content: ''; position: absolute; right: -22px; top: -9px; border: 8px solid transparent; border-left: 16px solid var(--fg-faint); border-right: 0; }
