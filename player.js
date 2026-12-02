@@ -1,13 +1,14 @@
 // Presentation engine: one click = one point. Driven by the paired phone (net.js, peer-to-peer over the internet),
 // a presenter remote (PageDown/PageUp/arrows/B), a mouse (left = next, right = previous, wheel) or the
 // keyboard. The system cursor is never shown; a discreet custom one appears only when useful.
-import { loadProject } from './project.js?v=202612011448';
+import { loadProject } from './project.js?v=202612021318';
 // the world comes from the database (see project.js); everything below is the same engine
 const PROJECT = await loadProject();
 const SCENES = PROJECT.scenes;
-import { setBg, pulse, setTheme, dawn } from './bg.js?v=202612011448';
+import { setBg, pulse, setTheme, dawn } from './bg.js?v=202612021318';
 // a world can bring its own colours (content.theme): the CSS and the light both follow
 if (PROJECT.theme) { document.body.dataset.theme = PROJECT.theme; setTheme(PROJECT.theme); }
+{ const f = new URLSearchParams(location.search).get('font'); if (f && /^[a-z]$/.test(f)) document.body.dataset.font = f; } // preview a type direction
 if (PROJECT.bell) A.setBell(PROJECT.bell);
 if (PROJECT.samples?.pack && Array.isArray(PROJECT.samples.names) && /^[a-z0-9-]+$/.test(PROJECT.samples.pack)) A.addSamples(PROJECT.samples.pack, PROJECT.samples.names.filter((n) => /^[a-z0-9_-]+$/.test(n)), String(PROJECT.samples.v || ''));
 // a world's pictures are fetched up front so no scene ever paints half-loaded
@@ -23,11 +24,11 @@ function cueLight(c) {
 }
 // themes other than flame bring their own stylesheet (fonts included), loaded only for that world
 if (PROJECT.theme && PROJECT.theme !== 'flame' && /^[a-z0-9-]+$/.test(PROJECT.theme)) {
-  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `theme-${PROJECT.theme}.css?v=202612011448`; document.head.append(l);
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `theme-${PROJECT.theme}.css?v=202612021318`; document.head.append(l);
 }
-import * as A from './audio.js?v=202612011448';
-import { host, randCode, cleanRoom } from './net.js?v=202612011448';
-import { CAST_NS } from './cast-config.js?v=202612011448';
+import * as A from './audio.js?v=202612021318';
+import { host, randCode, cleanRoom } from './net.js?v=202612021318';
+import { CAST_NS } from './cast-config.js?v=202612021318';
 
 const $ = (id) => document.getElementById(id);
 const stage = $('stage'), prog = $('prog'), black = $('black'), toast = $('toast'), spotEl = $('spot');
