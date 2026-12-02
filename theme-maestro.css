@@ -332,3 +332,29 @@ body[data-theme='maestro'] .m-mcol li { font-size: 30px; }
 .m-models { top: 290px; } .m-mcol li { font-size: 33px; padding: 22px 0; grid-template-columns: 60px 1fr; } .m-mcol li b { font-size: 20px; }
 .m-stages { top: 300px; } .m-stage h4 { font-size: 38px; } .m-stage p { font-size: 29px; } .m-stage svg text { font-size: 17px; } .m-stage svg text.s { font-size: 14px; }
 .m-time { top: 620px; } .m-time p { font-size: 26px; }
+
+/* highlight v2 (user: "mot highlighted mais pas comme ça"): the sentence stays readable, the key words get a
+   gold marker stroke that sweeps in under them and turn bright, instead of only changing colour */
+body[data-theme='maestro'] .words.focus .w > span { color: rgba(244, 236, 221, 0.66); }
+body[data-theme='maestro'] .quote .hl {
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--cc, var(--acc)) 55%, transparent), color-mix(in srgb, var(--cc, var(--acc)) 30%, transparent));
+  background-repeat: no-repeat; background-position: 0 92%; background-size: 0% 34%;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 0.06em; border-radius: 0.1em;
+  transition: background-size 0.95s cubic-bezier(0.22, 1, 0.36, 1), color 0.6s; }
+body[data-theme='maestro'] .quote .hl.lit { background-size: 100% 34%; }
+body[data-theme='maestro'] .quote .hl.lit .w > span, body[data-theme='maestro'] .m-wrap .quote .hl.lit .w > span,
+body[data-theme='maestro'] .quote .hl.acc.lit .w > span { color: #fffaf0 !important; text-shadow: 0 0 28px color-mix(in srgb, var(--cc, var(--acc)) 45%, transparent); }
+
+/* the four stages: the links breathe and flow towards the goal, very quietly */
+@keyframes m-flow { to { stroke-dashoffset: -32; } }
+@keyframes m-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } }
+@keyframes m-glow { 0%, 100% { stroke-opacity: 0.7; } 50% { stroke-opacity: 1; } }
+.m-stage svg path { stroke-dasharray: 10 6; animation: m-flow 2.6s linear infinite; }
+.m-stage svg path.to { stroke-dasharray: 5 11; animation-duration: 1.6s; }
+.m-stage svg circle.d { animation: m-breathe 3.6s ease-in-out infinite; }
+.m-stage svg circle.d:nth-of-type(2n) { animation-delay: -1.2s; } .m-stage svg circle.d:nth-of-type(3n) { animation-delay: -2.4s; }
+.m-stage svg circle.goal { animation: m-glow 3s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .m-stage svg * { animation: none !important; } }
+/* the goal's words fit inside their circle */
+.m-stage svg text { font-size: 12.5px !important; letter-spacing: 0.02em !important; }
+.m-stage svg text.s { font-size: 11px !important; }
