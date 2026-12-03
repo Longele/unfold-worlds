@@ -5,8 +5,8 @@
 // every phone gesture has a mouse or keyboard twin, and the microphone always has a button to fall back on.
 import { PANELS, TITLE, WHO, AFTER_BRANCH } from './story.js?v=202610270300';
 
-import { goFull, keepFull, iosTip } from '../fs.js?v=202611301600';
-import { feel, picked } from '../feel.js?v=202611301600';
+import { goFull, keepFull, iosTip } from '../fs.js?v=202612021000';
+import { feel, picked } from '../feel.js?v=202612021000';
 const $ = (id) => document.getElementById(id);
 // the language: from the stories page (?lang=), else the last one chosen, else the phone's
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };

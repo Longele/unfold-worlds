@@ -34,6 +34,21 @@ let th = 'auto'; try { th = localStorage.getItem('contes-theme') || 'auto'; } ca
 const hr = new Date().getHours(), night = th === 'night' || (th === 'auto' && (hr >= 19 || hr < 7)) || !!dodoGet();
 const H = document.documentElement;
 H.style.setProperty('--feel', night ? '#ffd166' : '#c4462b'); H.style.setProperty('--feelink', night ? '#1a1d52' : '#fff8ec');
+// a page of the book never moves under a child's hand (tester, 2026-12-02: a touch during the story moved the screen
+// and it stayed so until the end). Safari on iPhone and iPad ignores "user-scalable=no": a pinch with one finger
+// outside the picture zoomed the page, and the story's own guard on the picture then blocked the pinch that would
+// undo it. So: no pinch and no page drag anywhere, except inside a part that scrolls (the end card, the questions);
+// and if the page is zoomed anyway (a setting that forces zoom), two fingers are let through to zoom it back out.
+{
+  const zoomed = () => (window.visualViewport?.scale || 1) > 1.01;
+  const scroller = (el) => { for (; el && el !== document.body; el = el.parentElement) { const o = getComputedStyle(el).overflowY; if ((o === 'auto' || o === 'scroll') && el.scrollHeight > el.clientHeight + 1) return true; } return false; };
+  addEventListener('gesturestart', (e) => { if (!zoomed()) e.preventDefault(); }, { passive: false });
+  addEventListener('touchmove', (e) => {
+    if (e.touches.length > 1) { if (zoomed()) e.stopImmediatePropagation(); else e.preventDefault(); return; }
+    if (!zoomed() && !scroller(e.target)) e.preventDefault();
+  }, { passive: false, capture: true });
+  addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
+}
 if (inApp) { H.classList.add('inapp'); H.dataset.tone = night ? 'night' : 'day'; }
 if (classe) {
   H.classList.add('classe');
@@ -54,6 +69,7 @@ const BOOK = MASK('M12 6.5C10 5 7 4.6 4 5v13c3-.4 6 0 8 1.5 2-1.5 5-1.9 8-1.5V5c
 const HAND = MASK('M10 13V5.5a1.5 1.5 0 0 1 3 0V12M13 10.5a1.5 1.5 0 0 1 3 0V12M16 11a1.5 1.5 0 0 1 3 0v3a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.8-2.4l-2.4-3.2a1.5 1.5 0 0 1 2.3-1.9L10 15');
 const css = document.createElement('style');
 css.textContent = `
+html, body { touch-action: pan-x pan-y; }
 @font-face { font-family: 'Fredoka'; font-weight: 500 700; src: url(../fonts/fredoka.woff2) format('woff2'); font-display: swap; }
 #spots .spot::before, #spots .choice::before { content: ''; position: absolute; inset: -24%; border-radius: inherit; }
 #spots .choice { min-height: 56px; min-width: 120px; transition: transform .35s cubic-bezier(.34,1.56,.64,1), opacity .35s, filter .35s; }
