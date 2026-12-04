@@ -420,6 +420,13 @@ body.offline .card.net, body.offline .hero.net { filter: grayscale(.85) brightne
 [data-theme] .seg button.on { background: url(ui/sw-ink.svg) 0 0 / 100% 100% no-repeat !important; color: #fff8ec !important; border-radius: 0 !important; }
 [data-theme=night] .seg button.on, [data-theme=classic] .seg button.on { background-image: url(ui/sw-ve.svg) !important; }
 
+/* the studio box in Parents (who makes Boumi, how to reach us) and the signature on the welcome screen */
+#b-studio .links { display: flex; flex-wrap: wrap; gap: 10px; }
+#b-studio .links .btn { flex: 1 1 200px; } #b-studio [hidden] { display: none !important; }
+#b-studio .mailad { margin: 12px 0 0 !important; font-size: 14px !important; text-align: center; user-select: all; }
+#intro .logo { flex-direction: column; align-items: flex-start; gap: 2px; }
+#intro .logo .by { font-family: var(--ui); font-size: 13px; font-weight: 700; letter-spacing: .02em; color: #fff; opacity: .92; text-shadow: 0 1px 6px rgba(0, 0, 0, .6); padding-left: 4px; }
+
 /* ================================================================ tablets (2026-12-04)
    A tablet used to get the phone column (620 px) with wide empty sides and small cards. From 760 px wide, with a real
    height (a phone turned sideways keeps its own layout above), the screens use the width: the series sit side by side
@@ -511,6 +518,9 @@ body.offline .card.net, body.offline .hero.net { filter: grayscale(.85) brightne
     <p class="sub" data-t="parS"></p>
     <div class="box"><h4 data-t="aboutT"></h4><p data-t="aboutS"></p><p class="trustS" data-t="trustS"></p>
       <div class="promise"><span><svg viewBox="0 0 24 24" class="i"><path d="M5 12.5l4.5 4.5L19 7"/></svg><b data-t="p1"></b></span><span><svg viewBox="0 0 24 24" class="i"><path d="M5 12.5l4.5 4.5L19 7"/></svg><b data-t="p2"></b></span><span><svg viewBox="0 0 24 24" class="i"><path d="M5 12.5l4.5 4.5L19 7"/></svg><b data-t="p3"></b></span><span><svg viewBox="0 0 24 24" class="i"><path d="M5 12.5l4.5 4.5L19 7"/></svg><b data-t="p4"></b></span></div></div>
+    <div class="box" id="b-studio"><h4><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><span data-t="studioT"></span></h4><p data-t="studioS"></p>
+      <div class="links"><a class="btn press" id="mailus"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/></svg><span data-t="mailB"></span></a><a class="btn ghost press" id="suggest"><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span data-t="sugB"></span></a><a class="btn ghost press" id="rate" hidden href="https://play.google.com/store/apps/details?id=com.unfoldworlds.contes"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><span data-t="rateB"></span></a><a class="btn ghost press" id="site" href="https://unfoldworlds.com"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z"/></svg><span data-t="siteB"></span></a></div>
+      <p class="mailad">contact@unfoldworlds.com</p></div>
     <div class="box"><h4 id="learnT"></h4><p data-t="learnS"></p><div id="learnbox"></div></div>
     <div class="box"><h4 data-t="kidsT"></h4><p data-t="kidsS"></p><div id="kidsbox"></div></div>
     <div class="box" id="b-voice"><h4><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span data-t="msgT"></span></h4><p id="msgS"></p><div id="voicebox"></div></div>
@@ -556,7 +566,7 @@ body.offline .card.net, body.offline .hero.net { filter: grayscale(.85) brightne
 </div>
 
 <div id="intro" role="dialog" aria-modal="true">
-  <div class="logo"><span class="wm" role="img" aria-label="Boumi"></span></div>
+  <div class="logo"><span class="wm" role="img" aria-label="Boumi"></span><small class="by" data-t="by"></small></div>
   <button class="skip" id="skip" data-t="skip"></button>
   <div class="slides" id="slides"></div>
   <div class="ctl"><div class="dots" id="idots"></div><button class="btn full press" id="inext"></button></div>
@@ -590,6 +600,7 @@ const T = {
     apk: 'Application Android', apkS: 'Installez l’appli sur un téléphone ou une tablette Android : deux histoires déjà dedans, elles marchent sans internet.', apkB: 'Télécharger (46 Mo)',
     iosT: 'Sur iPhone et iPad', ios1: 'Dans Safari, touchez <b>Partager</b>', ios2: 'Choisissez <b>Sur l’écran d’accueil</b>', ios3: 'L’icône <b>Boumi</b> s’ouvre en plein écran',
     install: 'Installer l’appli', pwaS: 'Ajoutez Boumi à cet appareil, comme une application.',
+    studioT: 'Une création Unfold Worlds', studioS: 'Boumi est fait par Unfold Worlds, un petit studio qui crée des histoires et des mondes à explorer. Une question, une idée, un souci ? Nous lisons tous les messages.', mailB: 'Écrire à l’équipe', sugB: 'Proposer une histoire', rateB: 'Noter Boumi sur Google Play', siteB: 'Notre site', by: 'une création Unfold Worlds', mailBody: 'Bonjour l’équipe Boumi,', sugSubj: 'Une idée d’histoire pour Boumi', sugBody: 'Le sujet de l’histoire :\n\nL’âge de l’enfant :\n\nCe qu’il aimerait y faire :\n',
     aboutT: 'Pour les 4 à 8 ans', aboutS: 'Des BD racontées à voix haute, que l’enfant fait avancer du bout du doigt. Quelques minutes chacune.', p1: 'Sans publicité', p2: 'Sans compte', p3: 'Sans achat', p4: 'Aucune donnée collectée',
     themeT: 'Couleurs', themeS: 'Jour au départ. Auto : le livre d’images le jour, la nuit étoilée à partir de 19 h.', thAuto: 'Auto', thDay: 'Jour', thNight: 'Nuit', nameT: 'Prénom de l’enfant', nameS: 'Pour lui dire bonjour. Il reste sur ce téléphone.', nameP: 'Prénom', newb: 'Nouveau', soon: 'Bientôt', readb: 'Lu', page: 'page', albumT: 'Mes autocollants', albumS: 'Un autocollant pour chaque histoire terminée.', intro: 'Revoir la présentation', priv: 'Confidentialité', home: 'Unfold Worlds', skip: 'Passer', next: 'Suivant', go: 'C’est parti !',
     s1t: 'Des histoires <em>à écouter</em>', s1p: 'Une voix raconte, les mots s’allument, et l’enfant suit l’histoire en images.',
@@ -617,6 +628,7 @@ const T = {
     apk: 'Android app', apkS: 'Install the app on an Android phone or tablet: two stories already inside, they work without internet.', apkB: 'Download (46 MB)',
     iosT: 'On iPhone and iPad', ios1: 'In Safari, tap <b>Share</b>', ios2: 'Choose <b>Add to Home Screen</b>', ios3: 'The <b>Boumi</b> icon opens in full screen',
     install: 'Install the app', pwaS: 'Add Boumi to this device, like an app.',
+    studioT: 'Made by Unfold Worlds', studioS: 'Boumi is made by Unfold Worlds, a small studio that creates stories and worlds to explore. A question, an idea, a problem? We read every message.', mailB: 'Write to the team', sugB: 'Suggest a story', rateB: 'Rate Boumi on Google Play', siteB: 'Our website', by: 'made by Unfold Worlds', mailBody: 'Hello Boumi team,', sugSubj: 'A story idea for Boumi', sugBody: 'What the story is about:\n\nThe child’s age:\n\nWhat they would like to do in it:\n',
     aboutT: 'For ages 4 to 8', aboutS: 'Picture-book comics read aloud, that the child moves along with a fingertip. A few minutes each.', p1: 'No ads', p2: 'No account', p3: 'No purchases', p4: 'No data collected',
     themeT: 'Colours', themeS: 'Day to start with. Auto: the picture book by day, the starry night from 7 pm.', thAuto: 'Auto', thDay: 'Day', thNight: 'Night', nameT: 'Child’s first name', nameS: 'So we can say hello. It stays on this phone.', nameP: 'First name', newb: 'New', soon: 'Coming soon', readb: 'Read', page: 'page', albumT: 'My stickers', albumS: 'One sticker for each story finished.', intro: 'See the welcome again', priv: 'Privacy', home: 'Unfold Worlds', skip: 'Skip', next: 'Next', go: 'Let’s go!',
     s1t: 'Stories <em>to listen to</em>', s1p: 'A voice tells the story, the words light up, and the child follows in pictures.',
@@ -822,6 +834,16 @@ function render() {
   for (const el of document.querySelectorAll('[data-h]')) el.innerHTML = L[el.dataset.h];
   for (const b of document.querySelectorAll('[data-lang]')) b.classList.toggle('on', b.dataset.lang === lang);
   $('#greet').textContent = greet(); $('#ver').textContent = `${L.app} ${VERSION}`;
+  // the e-mails carry the version and the device, so a problem can be understood without questions back and forth
+  const dev = (navigator.userAgent.match(/Android [\d.]+(?:; [^;)]+)?/) || [navigator.platform || ''])[0].replace(/; wv$/, '').replace(/ Build\/.*$/, '');
+  const mail = (subj, body) => `mailto:contact@unfoldworlds.com?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+  $('#mailus').href = mail(`Boumi ${VERSION}`, `${L.mailBody}
+
+
+
+---
+${L.app} ${VERSION} · ${window.BoumiNative ? 'android app' : 'web'} · ${dev} · ${lang}`);
+  $('#suggest').href = mail(L.sugSubj, L.sugBody);
   home(); offline(); intro.draw(); who(); learned(); kidsBox(); dodoUI(); voiceBox(); sndBtns(); if ($('#v-map').classList.contains('on')) map(mapId);
 }
 function setLang(l) { lang = l; store.set('contes-lang', l); buzz(); render(); }
@@ -905,7 +927,7 @@ if (!store.get('contes-intro') && !Q.has('nointro')) intro.open();
 
 // ------------------------------------------------------------------ installing: Android gets the app file, iPhone the steps, other browsers their own prompt
 if (inApp) document.body.classList.add('app');
-$('#cast').hidden = !android; $('#b-android').hidden = inApp || ios; $('#b-ios').hidden = !ios || standalone;
+$('#rate').hidden = !window.BoumiNative; $('#cast').hidden = !android; $('#b-android').hidden = inApp || ios; $('#b-ios').hidden = !ios || standalone;
 let deferred = null; $('#b-pwa').hidden = true;
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; if (!android && !inApp) $('#b-pwa').hidden = false; });
 $('#inst').onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; $('#b-pwa').hidden = true; };
