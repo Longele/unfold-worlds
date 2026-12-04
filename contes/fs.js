@@ -4,7 +4,8 @@
 // it opens with no browser bar at all (the page is a web app for that, see the meta tags and the manifest).
 const touch = matchMedia('(pointer: coarse)').matches;
 const ios = /iPhone|iPod/.test(navigator.userAgent);
-const standalone = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
+const native = !!window.BoumiNative; // Boumi's Android app: already full screen, and the phone keeps the stories
+const standalone = native || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
 const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 
 // ask for the full screen (only inside a tap; on a laptop the reader stays in its window)
@@ -34,4 +35,4 @@ export function iosTip(lang) {
 }
 
 // the stories app's offline worker (sw.js): registered from any story too, so a story opened first is ready offline
-try { if ('serviceWorker' in navigator) navigator.serviceWorker.register(new URL('sw.js', import.meta.url), { scope: new URL('./', import.meta.url).pathname }).catch(() => {}); } catch {}
+try { if (!native && 'serviceWorker' in navigator) navigator.serviceWorker.register(new URL('sw.js', import.meta.url), { scope: new URL('./', import.meta.url).pathname }).catch(() => {}); } catch {}

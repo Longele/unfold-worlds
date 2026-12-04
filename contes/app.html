@@ -419,6 +419,34 @@ body.offline .card.net, body.offline .hero.net { filter: grayscale(.85) brightne
 [data-theme] .hero .kick, [data-theme] .chip.pg, [data-theme] .card .soonb { background: url(ui/sw-oc.svg) 0 0 / 100% 100% no-repeat !important; color: #22284c !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 6px 13px; }
 [data-theme] .seg button.on { background: url(ui/sw-ink.svg) 0 0 / 100% 100% no-repeat !important; color: #fff8ec !important; border-radius: 0 !important; }
 [data-theme=night] .seg button.on, [data-theme=classic] .seg button.on { background-image: url(ui/sw-ve.svg) !important; }
+
+/* ================================================================ tablets (2026-12-04)
+   A tablet used to get the phone column (620 px) with wide empty sides and small cards. From 760 px wide, with a real
+   height (a phone turned sideways keeps its own layout above), the screens use the width: the series sit side by side
+   with their episodes as a grid (no sideways scrolling), a wider and lower hero, Parents and Offline in two columns,
+   a centred tab bar. */
+@media (min-width: 760px) and (min-height: 600px) {
+  #app { max-width: 1180px; padding-left: 14px; padding-right: 14px; }
+  .greet { font-size: 30px; margin: 14px 20px 16px; }
+  .hero { aspect-ratio: auto !important; height: clamp(300px, 42vh, 470px); }
+  .hero .tx { padding: 24px 120px 28px 30px; }
+  .hero h2, [data-theme=paper] .hero h2 { font-size: 50px; } .hero h2 em { font-size: 21px; }
+  .hero .play { width: 76px; height: 76px; right: 28px; bottom: 28px; } .hero .play svg { width: 32px; height: 32px; }
+  .daily { padding: 12px; } .daily .im { width: 92px; height: 92px; } .daily b { font-size: 24px; }
+  #rails { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 8px; }
+  .rail p { min-height: 2.7em; }
+  .rail .row { display: grid; grid-template-columns: repeat(2, minmax(0, 250px)); overflow: visible; scroll-snap-type: none; }
+  .rail .card { flex: none; min-width: 0; }
+  .card h4, [data-theme=paper] .card h4 { font-size: 25px; }
+  #v-par { column-count: 2; column-gap: 0; }
+  #v-par > .ttl, #v-par > .sub, #v-par > .foot { column-span: all; }
+  #v-par .box { break-inside: avoid; }
+  #v-off .list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #v-off .meter, #v-off .sub, #v-album .sub, #v-map .sub { max-width: 760px; }
+  .stickers { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+  .agrid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 22px 18px; }
+  .tabs, [data-theme=paper] .tabs { left: 50% !important; right: auto !important; width: min(600px, 80vw); transform: translateX(-50%); }
+}
 </style>
 </head>
 <body>
@@ -538,7 +566,7 @@ body.offline .card.net, body.offline .hero.net { filter: grayscale(.85) brightne
 import { register, files, status, download, remove, standalone, ios, canOffline } from './offline.js';
 import { LEARN } from './learn.js?v=202611291800';
 import { SERIES } from './catalog.js?v=202611292100';
-const VERSION = '1.7';
+const VERSION = (window.BoumiNative && BoumiNative.version()) || '2.0';
 const T = {
   fr: { app: 'Boumi', morning: 'Bonjour !', after: 'Bon après-midi !', evening: 'Bonsoir !', night: 'Une histoire avant de dormir ?',
     offnote: 'Pas de réseau : les histoires téléchargées s’ouvrent quand même.', cont: 'Continuer', feat: 'À découvrir', listen: 'Écouter', min: 'min', ep: 'Épisode', stories: 'histoires', story: 'histoire',
@@ -559,7 +587,7 @@ const T = {
     gateT: 'Espace parents', gateS: 'Pour entrer, répondez à cette question :', gq: (a, b) => `Combien font ${a} × ${b} ?`, cancel: 'Annuler', wrong: 'Ce n’est pas ça, essayez encore.',
     offT: 'Hors ligne', offS: 'Téléchargez les histoires pour la voiture, l’avion ou le lit : elles s’ouvrent ensuite sans internet.', of: 'sur', onphone: 'sur le téléphone', all: 'Tout télécharger', allok: 'Tout est sur le téléphone', mb: 'Mo', ready: 'Sur le téléphone', dl: 'Télécharger', del: 'Supprimer', delq: 'Supprimer cette histoire du téléphone ? Elle restera disponible avec internet.', need: 'Réseau requis',
     parT: 'Espace parents', parS: 'Réglages, installation, et ce que fait l’application.', langT: 'Langue des histoires', langS: 'Les voix, les textes et l’appli changent de langue ensemble.',
-    apk: 'Application Android', apkS: 'Installez l’appli sur un téléphone Android : une icône, le plein écran, les histoires hors ligne.', apkB: 'Télécharger (5 Mo)',
+    apk: 'Application Android', apkS: 'Installez l’appli sur un téléphone ou une tablette Android : deux histoires déjà dedans, elles marchent sans internet.', apkB: 'Télécharger (46 Mo)',
     iosT: 'Sur iPhone et iPad', ios1: 'Dans Safari, touchez <b>Partager</b>', ios2: 'Choisissez <b>Sur l’écran d’accueil</b>', ios3: 'L’icône <b>Boumi</b> s’ouvre en plein écran',
     install: 'Installer l’appli', pwaS: 'Ajoutez Boumi à cet appareil, comme une application.',
     aboutT: 'Pour les 4 à 8 ans', aboutS: 'Des BD racontées à voix haute, que l’enfant fait avancer du bout du doigt. Quelques minutes chacune.', p1: 'Sans publicité', p2: 'Sans compte', p3: 'Sans achat', p4: 'Aucune donnée collectée',
@@ -586,7 +614,7 @@ const T = {
     gateT: 'For parents', gateS: 'To come in, answer this question:', gq: (a, b) => `What is ${a} × ${b}?`, cancel: 'Cancel', wrong: 'Not quite, try again.',
     offT: 'Offline', offS: 'Download the stories for the car, the plane or bedtime: they then open with no internet.', of: 'of', onphone: 'on this phone', all: 'Download all', allok: 'Everything is on this phone', mb: 'MB', ready: 'On this phone', dl: 'Download', del: 'Remove', delq: 'Remove this story from the phone? It stays available online.', need: 'Needs a network',
     parT: 'For parents', parS: 'Settings, installing, and what the app does.', langT: 'Story language', langS: 'Voices, texts and the app switch language together.',
-    apk: 'Android app', apkS: 'Install the app on an Android phone: an icon, full screen, stories offline.', apkB: 'Download (5 MB)',
+    apk: 'Android app', apkS: 'Install the app on an Android phone or tablet: two stories already inside, they work without internet.', apkB: 'Download (46 MB)',
     iosT: 'On iPhone and iPad', ios1: 'In Safari, tap <b>Share</b>', ios2: 'Choose <b>Add to Home Screen</b>', ios3: 'The <b>Boumi</b> icon opens in full screen',
     install: 'Install the app', pwaS: 'Add Boumi to this device, like an app.',
     aboutT: 'For ages 4 to 8', aboutS: 'Picture-book comics read aloud, that the child moves along with a fingertip. A few minutes each.', p1: 'No ads', p2: 'No account', p3: 'No purchases', p4: 'No data collected',
@@ -635,7 +663,7 @@ async function get(id) {
   try { await download(t, (p) => { state[id] = p; paint(); }); state[id] = 'ready'; buzz(); } catch (e) { console.warn(e); state[id] = 'none'; }
   paint();
 }
-async function drop(id) { const t = byId(id); if (!t || !confirm(T[lang].delq)) return; await remove(t); state[id] = 'none'; paint(); }
+async function drop(id) { const t = byId(id); if (!t || !confirm(T[lang].delq)) return; await remove(t); state[id] = await status(t); paint(); } // in the Android app a story that came with it stays
 
 // ------------------------------------------------------------------ drawing
 const COLORS = ['#e9694a', '#4fa98a', '#5b7fd6', '#d99a2b'];
